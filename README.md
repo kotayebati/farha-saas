@@ -56,3 +56,42 @@
 2. لا تُسلّم كودًا قبل التحقق من وصل الدفع، ولا يُذكر السعر في العلن.
 3. خطة البيع لأول 10 قاعات في `sales-plan.md`، ودراسة النيش في
    `niche-study.md`.
+
+## الربط بحساب Google
+- زر «المتابعة بحساب Google» في بوابة الدخول وشاشتي الدخول وإنشاء
+  الحساب، عبر Supabase Auth OAuth، والعودة إلى رابط التطبيق الحي.
+  بعد العودة يتعرف التطبيق على الجلسة محليًا فورًا، وتبدأ التجربة
+  المجانية 3 أيام للحساب الجديد، وتُزامَن الحالة كحساب البريد تمامًا،
+  ويظهر بريد الحساب في الإعدادات وصفحة الاشتراك، ولوحة المالك لبريد
+  المالك وحده سواء دخل بالبريد أو Google. إلغاء الدخول أو فشله لا
+  يمسّ جلسة قائمة ولا بيانات محفوظة.
+- أيقونة عين داخل كل خانة كلمة سر (الدخول وإنشاء الحساب): ضغطة تُظهر
+  كلمة السر وضغطة ثانية تخفيها، دون مسح ما كُتب.
+- **الحالة الفعلية (2026-12-15):** الكود جاهز ومختبر محليًا، لكن مزوّد
+  Google غير مفعّل بعد في مشروع Supabase (فحص إعدادات Auth أظهر
+  `google: false` وطلب التفويض يعيد «provider is not enabled»)، فالربط
+  لا يعمل حيًّا حتى خطوة التفعيل التالية من صاحب المشروع وحده. لم
+  يُستعمل عميل Google الخاص بمشروع AI Employees ولا سرّه.
+- تنبيه: داخل تطبيق أندرويد WebView قد ترفض Google الدخول من متصفح
+  مدمج؛ عندها يبقى الدخول بالبريد وكلمة السر، أو افتح الرابط في
+  متصفح الهاتف للدخول بحساب Google.
+
+### خطوة التفعيل الباقية (مرة واحدة)
+1. في Google Cloud ‏(console.cloud.google.com): APIs & Services ثم
+   OAuth consent screen: اختر External، واسم التطبيق «فرحة»، وبريد
+   الدعم بريدك، واحفظ. ثم Credentials ثم Create Credentials ثم
+   OAuth client ID ثم Web application، واملأ:
+   - Authorized JavaScript origins:
+     `https://kotayebati.github.io`
+   - Authorized redirect URIs:
+     `https://levgwmdftvpckcqpewgl.supabase.co/auth/v1/callback`
+   ثم Create، وانسخ Client ID وClient Secret.
+2. في Supabase ‏(مشروع social-app): Authentication ثم Providers ثم
+   Google: فعّل Enable، والصق Client ID وClient Secret هناك وحدهما
+   (لا يُرسلان في أي محادثة)، ثم Save.
+3. في Supabase نفسه: Authentication ثم URL Configuration:
+   - Site URL: `https://kotayebati.github.io/farha-saas/`
+   - Redirect URLs أضف: `https://kotayebati.github.io/farha-saas/`
+   ثم Save.
+4. التحقق: افتح رابط فرحة واضغط «المتابعة بحساب Google» واختر حسابك؛
+   تعود إلى التطبيق داخل حسابك وتبدأ التجربة المجانية أو تُستأنف.
