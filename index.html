@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فرحة — تسيير قاعات الحفلات</title>
+<meta name="theme-color" content="#4a1030">
+<style>
+:root{
+  --plum:#4a1030; --plum2:#7a2050; --plum3:#a8326d;
+  --gold:#c9920e; --gold2:#f2c94c; --gold3:#ffe29a;
+  --bg:#fff8f1; --card:#ffffff; --ink:#2b1a22; --muted:#806b76;
+  --ok:#16794c; --bad:#b3261e; --warn:#a85d00; --line:#f0dde6;
+  --mint:#dff6e9; --sky:#e2f0ff; --rose:#ffe3ef; --violet:#eadcff;
+  --r:24px; --shadow:0 14px 34px rgba(122,32,80,.13);
+  --shadow-soft:0 7px 20px rgba(122,32,80,.09);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0;overflow-x:hidden;color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;font-size:16px}
+body{min-height:100dvh;background:
+  radial-gradient(560px 360px at 105% -80px,rgba(242,201,76,.34),transparent 65%),
+  radial-gradient(520px 420px at -120px 18%,rgba(168,50,109,.16),transparent 65%),
+  linear-gradient(180deg,#fffaf4 0%,#fff3f7 48%,#fdf7ec 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:radial-gradient(circle,rgba(168,50,109,.16) 1.4px,transparent 1.6px),
+  radial-gradient(circle,rgba(201,146,14,.18) 1.2px,transparent 1.5px);
+  background-size:72px 72px,104px 104px;background-position:0 0,34px 42px}
+#app{position:relative;z-index:1}
+button{font-family:inherit;cursor:pointer;border:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(242,201,76,.75);outline-offset:2px}
+input,select,textarea{font-family:inherit;font-size:16px;width:100%;min-height:49px;padding:12px 14px;
+  border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.96);color:var(--ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);transition:border-color .2s,box-shadow .2s,transform .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2);
+  box-shadow:0 0 0 4px rgba(242,201,76,.22)}
+label{display:block;font-size:13px;color:var(--muted);margin:13px 3px 6px;font-weight:700}
+h1,h2,h3{margin:0}
+.wrap{max-width:780px;margin:0 auto;padding:16px 14px 108px;animation:viewIn .42s ease both}
+.ic-svg{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.18em}
+.mascot{display:block;filter:drop-shadow(0 10px 14px rgba(74,16,48,.18));
+  animation:floaty 3.4s ease-in-out infinite;transform-origin:50% 65%}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px) scale(.995)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-7px) rotate(1.4deg)}}
+@keyframes drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-14px,18px,0) scale(1.06)}}
+@keyframes pulseRing{0%{box-shadow:0 12px 28px rgba(122,32,80,.32),0 0 0 0 rgba(242,201,76,.55)}
+  70%{box-shadow:0 12px 28px rgba(122,32,80,.32),0 0 0 17px rgba(242,201,76,0)}
+  100%{box-shadow:0 12px 28px rgba(122,32,80,.32),0 0 0 0 rgba(242,201,76,0)}}
+@keyframes navPop{0%{transform:translateY(2px) scale(.92)}60%{transform:translateY(-3px) scale(1.08)}100%{transform:none}}
+@keyframes sheetUp{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes confettiFall{0%{opacity:1;transform:translate3d(0,-8vh,0) rotate(0deg)}
+  100%{opacity:0;transform:translate3d(var(--drift),105vh,0) rotate(var(--spin))}}
+
+/* ---------- بوابة الدخول ---------- */
+.gate{position:relative;isolation:isolate;overflow:hidden;min-height:100dvh;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;padding:28px 18px;color:#fff;
+  background:linear-gradient(155deg,#93265f 0%,var(--plum2) 38%,var(--plum) 72%,#2d081d 100%)}
+.gate::before,.gate::after{content:"";position:absolute;border-radius:50%;z-index:-1;animation:drift 7s ease-in-out infinite}
+.gate::before{width:340px;height:340px;top:-150px;inset-inline-start:-110px;
+  background:radial-gradient(circle,rgba(255,226,154,.55),rgba(242,201,76,.08) 68%,transparent 72%)}
+.gate::after{width:390px;height:390px;bottom:-210px;inset-inline-end:-150px;animation-delay:-3s;
+  background:radial-gradient(circle,rgba(255,130,183,.38),rgba(168,50,109,.08) 68%,transparent 72%)}
+.logo{width:118px;height:118px;margin-bottom:-8px}
+.logo .mascot{width:100%;height:100%}
+.brand{font-size:52px;line-height:1.12;font-weight:900;letter-spacing:.4px;
+  background:linear-gradient(90deg,#fff0b8,var(--gold2) 48%,#fff0b8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.22))}
+.tagline{color:#ffe8f2;margin:7px 0 25px;font-size:16px;line-height:1.75;text-align:center;max-width:430px}
+.gate-card{background:linear-gradient(180deg,rgba(255,255,255,.99),#fff8fb);color:var(--ink);
+  border:1px solid rgba(255,255,255,.75);border-radius:28px;padding:22px 18px;width:100%;max-width:430px;
+  box-shadow:0 24px 60px rgba(30,4,20,.38);animation:popIn .5s .08s ease both}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:52px;padding:14px 16px;border-radius:17px;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--plum3),var(--plum2) 52%,var(--plum));color:#fff;margin-top:14px;
+  box-shadow:0 10px 22px rgba(122,32,80,.25);transition:transform .18s,box-shadow .18s,filter .18s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.28) 48%,transparent 68%);
+  transform:translateX(130%);transition:transform .55s ease}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 13px 26px rgba(122,32,80,.3)}
+.btn:hover::after{transform:translateX(-130%)}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(135deg,var(--gold3),var(--gold2) 52%,#dfa51f);color:#432d00;
+  box-shadow:0 10px 22px rgba(201,146,14,.3)}
+.btn.ghost{background:rgba(255,255,255,.92);color:var(--plum);border:1.5px solid var(--line);box-shadow:none}
+.btn.small{width:auto;display:inline-flex;min-height:40px;padding:9px 12px;font-size:14px;margin-top:0;border-radius:13px}
+.btn.danger{background:linear-gradient(135deg,#fff0ef,#ffe0dd);color:var(--bad);box-shadow:none}
+.btn:disabled{opacity:.55}
+.gate-links{text-align:center;margin-top:15px;font-size:14px;color:var(--muted)}
+.gate-links button{background:none;color:var(--plum2);font-weight:800;font-size:14px;padding:6px}
+.err{background:linear-gradient(135deg,#fff0ef,#ffe4e1);color:var(--bad);border:1px solid #ffc9c4;
+  border-radius:15px;padding:11px 13px;font-size:14px;line-height:1.65;margin-top:13px;display:none}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.75}
+
+/* ---------- هيكل التطبيق ---------- */
+.topbar{position:sticky;top:0;z-index:20;overflow:hidden;color:#fff;padding:13px 16px;
+  display:flex;align-items:center;gap:10px;border-radius:0 0 26px 26px;
+  background:linear-gradient(125deg,#93265f,var(--plum2) 48%,var(--plum));
+  box-shadow:0 12px 30px rgba(74,16,48,.24)}
+.topbar::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;
+  inset-inline-end:-92px;top:-128px;background:radial-gradient(circle,rgba(255,226,154,.5),transparent 68%)}
+.topbar::after{content:"";position:absolute;width:130px;height:130px;border-radius:50%;
+  inset-inline-start:34%;bottom:-105px;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 68%)}
+.brand-lockup{position:relative;z-index:1;display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mascot{width:48px;height:48px;flex:0 0 auto}
+.topbar .t{font-size:23px;line-height:1.1;font-weight:900;color:var(--gold3)}
+.topbar .hall{font-size:13px;color:#ffe8f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+.topbar .sp{flex:1}
+.chip{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;
+  padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.24);
+  color:#fff;white-space:nowrap;backdrop-filter:blur(8px)}
+.chip.demo{background:linear-gradient(135deg,var(--gold3),var(--gold2));color:#432d00;border-color:transparent}
+.banner{margin:14px 14px 0;border-radius:19px;padding:13px 15px;font-size:14px;line-height:1.75;
+  background:linear-gradient(135deg,#fff8d9,#ffefbd);border:1.5px solid #f0d98c;color:#6b5200;
+  box-shadow:var(--shadow-soft);display:none;animation:popIn .38s ease both}
+.banner.show{display:block}
+.banner button{background:linear-gradient(135deg,var(--gold3),var(--gold2));color:#432d00;font-weight:800;
+  border-radius:11px;padding:7px 14px;margin-inline-start:8px;box-shadow:0 5px 12px rgba(201,146,14,.22)}
+.hero-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin-top:2px;
+  padding:17px 18px;border-radius:28px;color:#fff;
+  background:linear-gradient(130deg,#a8326d,var(--plum2) 52%,var(--plum));
+  box-shadow:0 18px 38px rgba(122,32,80,.27);animation:rise .5s ease both}
+.hero-card::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;
+  inset-inline-end:-76px;top:-104px;background:radial-gradient(circle,rgba(255,226,154,.62),transparent 68%)}
+.hero-card::after{content:"";position:absolute;inset-inline-start:18px;bottom:14px;width:74px;height:8px;border-radius:99px;
+  background:repeating-linear-gradient(90deg,var(--gold2) 0 9px,transparent 9px 17px);opacity:.75}
+.hero-mascot{position:relative;z-index:1;width:92px;height:92px;flex:0 0 auto}
+.hero-copy{position:relative;z-index:1;min-width:0}
+.hero-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.22);font-size:12px;font-weight:800;color:#fff3c4}
+.hero-copy h2{font-size:25px;line-height:1.35;margin-top:8px;overflow-wrap:anywhere}
+.hero-copy p{margin:3px 0 8px;color:#ffe8f2;font-size:14px}
+.card{position:relative;background:linear-gradient(180deg,#fff,#fffafd);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:17px;margin-top:15px;border:1px solid rgba(240,221,230,.95);
+  animation:rise .48s ease both}
+.card::before{content:"";position:absolute;top:0;inset-inline:22px;height:4px;border-radius:0 0 99px 99px;
+  background:linear-gradient(90deg,transparent,var(--gold2),var(--plum3),transparent);opacity:.75}
+.card:nth-of-type(2){animation-delay:.06s}.card:nth-of-type(3){animation-delay:.12s}
+.card:nth-of-type(4){animation-delay:.18s}.card:nth-of-type(5){animation-delay:.24s}
+.card h3{display:flex;align-items:center;gap:8px;font-size:18px;color:var(--plum);margin-bottom:11px}
+.card h3 .ic-svg{width:25px;height:25px;padding:5px;border-radius:9px;color:var(--plum2);
+  background:linear-gradient(135deg,var(--rose),#fff3cf)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat{position:relative;overflow:hidden;border:1px solid rgba(240,221,230,.95);border-radius:23px;
+  box-shadow:var(--shadow-soft);padding:15px;min-height:122px;background:linear-gradient(150deg,#fff,#fff7fa);
+  animation:rise .48s ease both}
+.stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}.stat:nth-child(4){animation-delay:.18s}
+.stat::after{content:"";position:absolute;width:92px;height:92px;border-radius:50%;inset-inline-end:-42px;top:-48px;opacity:.55}
+.stat.tone-plum::after{background:var(--rose)}.stat.tone-mint::after{background:var(--mint)}
+.stat.tone-gold::after{background:#ffedb5}.stat.tone-sky::after{background:var(--sky)}
+.stat-icon{position:relative;z-index:1;display:grid;place-items:center;width:39px;height:39px;border-radius:14px;
+  margin-bottom:9px;color:#fff;background:linear-gradient(135deg,var(--plum3),var(--plum2));
+  box-shadow:0 8px 16px rgba(122,32,80,.24)}
+.stat.tone-mint .stat-icon{background:linear-gradient(135deg,#35b879,#16794c)}
+.stat.tone-gold .stat-icon{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#432d00}
+.stat.tone-sky .stat-icon{background:linear-gradient(135deg,#5aa7e8,#356fc4)}
+.stat .n{position:relative;z-index:1;font-size:27px;line-height:1.2;font-weight:900;color:var(--plum);overflow-wrap:anywhere}
+.stat .l{position:relative;z-index:1;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.55}
+.stat.gold .n{color:var(--gold)}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 8px;border-bottom:1px solid var(--line);
+  border-radius:15px;transition:background .18s,transform .18s}
+.row:last-child{border-bottom:none}
+.row[onclick]:active{background:#fff2f7;transform:scale(.995)}
+.row .main{flex:1 1 190px;min-width:0}
+.row .title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.65}
+.amt{font-weight:900;color:var(--plum);white-space:nowrap}
+.amt.ok{color:var(--ok)} .amt.bad{color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:5px 9px;
+  border-radius:999px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+.pill.m{background:linear-gradient(135deg,#fff0bd,#ffd970);color:#765000}
+.pill.e{background:linear-gradient(135deg,#dcc7ff,#a8326d);color:#fff}
+.pill.ok{background:linear-gradient(135deg,#d9f6e6,#aee8c8);color:var(--ok)}
+.pill.warn{background:linear-gradient(135deg,#ffe9c4,#ffc978);color:#7c4700}
+.pill.bad{background:linear-gradient(135deg,#ffe5e2,#ffc7c1);color:var(--bad)}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--muted);
+  padding:20px 10px;line-height:1.8}
+.mascot-empty{width:76px;height:76px;margin-bottom:4px}
+.fab{position:fixed;bottom:92px;inset-inline-end:18px;z-index:30;width:61px;height:61px;display:grid;place-items:center;
+  border-radius:22px;background:linear-gradient(145deg,var(--gold3),var(--gold2) 55%,#dfa51f);color:#432d00;
+  animation:pulseRing 2.6s ease-out infinite;transition:transform .18s}
+.fab .ic-svg{width:30px;height:30px;stroke-width:2.6}
+.fab:active{transform:scale(.93) rotate(5deg)}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(16px);border-top:1px solid rgba(240,221,230,.95);display:flex;gap:2px;
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -12px 30px rgba(122,32,80,.1)}
+.nav button{flex:1;min-width:0;background:none;padding:5px 1px 4px;font-size:11.5px;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700;border-radius:17px;transition:color .18s,background .18s}
+.nav button .ic{display:grid;place-items:center;width:38px;height:31px;border-radius:13px;transition:background .18s,transform .18s}
+.nav button .ic-svg{width:22px;height:22px}
+.nav button.on{color:var(--plum);background:linear-gradient(180deg,#fff0f6,#fff8e6)}
+.nav button.on .ic{color:#fff;background:linear-gradient(145deg,var(--plum3),var(--plum2));
+  box-shadow:0 7px 15px rgba(122,32,80,.28);animation:navPop .35s ease both}
+
+/* ---------- الأجندة ---------- */
+.cal-head{display:flex;align-items:center;gap:9px;margin-top:15px;padding:8px;border-radius:22px;
+  background:linear-gradient(135deg,#fff,#fff4f8);border:1px solid var(--line);box-shadow:var(--shadow-soft)}
+.cal-head h3{flex:1;text-align:center;color:var(--plum);font-size:19px;font-weight:900}
+.cal-head button{background:linear-gradient(145deg,var(--rose),#fff3cf);border:1px solid var(--line);
+  border-radius:15px;width:44px;height:44px;font-size:22px;font-weight:900;color:var(--plum);
+  box-shadow:0 6px 13px rgba(122,32,80,.1);transition:transform .16s}
+.cal-head button:active{transform:scale(.92)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.cal .dow{text-align:center;font-size:11.5px;color:var(--plum2);font-weight:800;padding:5px 0;
+  background:rgba(255,255,255,.65);border-radius:10px}
+.day{background:linear-gradient(165deg,#fff,#fff9fc);border:1.5px solid var(--line);border-radius:17px;
+  min-height:96px;min-width:0;overflow:hidden;padding:6px 4px;text-align:center;position:relative;
+  box-shadow:0 5px 13px rgba(122,32,80,.06);animation:rise .42s ease both}
+.day.out{opacity:.28;box-shadow:none}
+.day.has-booked{background:linear-gradient(165deg,#fff8e8,#ffeef6);border-color:#f2cfdc}
+.day.today{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(242,201,76,.32),0 9px 18px rgba(201,146,14,.16)}
+.day .dn{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 5px;border-radius:10px;
+  font-weight:900;font-size:15px;color:var(--plum)}
+.day.today .dn{background:linear-gradient(145deg,var(--gold3),var(--gold2));color:#432d00;
+  box-shadow:0 5px 11px rgba(201,146,14,.28)}
+.day .slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:34px;
+  font-size:9px;line-height:1.25;font-weight:800;border-radius:10px;padding:3px 1px;margin-top:4px;
+  white-space:nowrap;overflow:hidden;cursor:pointer;transition:transform .15s,filter .15s}
+.day .slot span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.day .slot .ic-svg{width:13px;height:13px}
+.day .slot:active{transform:scale(.95);filter:brightness(1.05)}
+.slot.m{background:linear-gradient(135deg,#ffe28a,#f2b93b);color:#5f3d00;box-shadow:0 4px 9px rgba(201,146,14,.22)}
+.slot.e{background:linear-gradient(135deg,#a8326d,#5d1740);color:#fff;box-shadow:0 4px 9px rgba(122,32,80,.25)}
+.slot.free{background:linear-gradient(135deg,#eafff2,#dff6e9);color:#27845a;border:1px dashed #9ed9b7;font-weight:700}
+.slot.free.evening-free{background:linear-gradient(135deg,#eef6ff,#dceeff);color:#356fc4;border-color:#a9cdf2}
+.legend{display:flex;gap:10px 14px;flex-wrap:wrap;justify-content:center;margin-top:13px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;margin-inline-end:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+
+/* ---------- نوافذ منبثقة ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(43,10,28,.58);backdrop-filter:blur(5px);z-index:50;
+  display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.show{display:flex;animation:fadeIn .22s ease both}
+.sheet{background:linear-gradient(180deg,#fff,#fff9fc);width:100%;max-width:660px;max-height:92dvh;overflow:auto;
+  border-radius:30px 30px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -18px 50px rgba(43,10,28,.28);animation:sheetUp .34s cubic-bezier(.2,.85,.25,1) both}
+.sheet::before{content:"";display:block;width:52px;height:5px;border-radius:99px;background:#ead2de;margin:-8px auto 14px}
+.sheet h3{display:flex;align-items:center;gap:8px;color:var(--plum);font-size:20px;margin-bottom:5px}
+.sheet h3 .ic-svg{width:28px;height:28px;padding:6px;border-radius:10px;color:var(--plum2);
+  background:linear-gradient(135deg,var(--rose),#fff3cf)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.svc-pick{display:flex;align-items:center;gap:10px;padding:11px;border:1.5px solid var(--line);
+  border-radius:17px;margin-top:9px;background:rgba(255,255,255,.9);transition:border-color .18s,background .18s,transform .18s}
+.svc-pick.on{border-color:var(--gold2);background:linear-gradient(135deg,#fff9e8,#fff0f6);
+  box-shadow:0 7px 16px rgba(201,146,14,.13)}
+.svc-pick input[type=checkbox]{width:23px;height:23px;min-height:23px;accent-color:var(--plum2)}
+.svc-pick .qty{width:78px;min-height:42px;padding:8px}
+.total-box{background:linear-gradient(135deg,#fff8e6,#ffeef6);border:1.5px dashed var(--gold2);border-radius:19px;
+  padding:13px 15px;margin-top:15px;line-height:2;font-size:15px;box-shadow:inset 0 1px 0 #fff}
+.total-box b{color:var(--plum)}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px) scale(.97);
+  background:linear-gradient(135deg,var(--plum2),var(--plum));color:#fff;padding:13px 21px;border-radius:17px;z-index:80;
+  opacity:0;pointer-events:none;transition:.25s;font-weight:800;max-width:92vw;text-align:center;
+  box-shadow:0 14px 32px rgba(74,16,48,.32)}
+.toast.show{opacity:1;transform:translateX(-50%) scale(1)}
+.seg{display:flex;gap:4px;background:linear-gradient(135deg,#f7e5ef,#fff0d5);border:1px solid var(--line);
+  border-radius:19px;padding:5px;margin-top:4px;box-shadow:var(--shadow-soft)}
+.seg button{flex:1;min-height:44px;background:none;padding:10px 4px;border-radius:15px;font-weight:800;color:var(--muted);
+  transition:background .18s,color .18s,transform .18s}
+.seg button.on{background:linear-gradient(145deg,#fff,#fff7e8);color:var(--plum);box-shadow:0 6px 14px rgba(122,32,80,.13)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:none}
+.locked{max-width:470px;margin:5vh auto 0;text-align:center}
+.locked .logo{margin-inline:auto}
+.code-out{font-size:22px;font-weight:900;letter-spacing:1px;background:linear-gradient(135deg,#fff8e6,#ffeef6);
+  border:1.5px dashed var(--gold2);border-radius:18px;padding:15px;text-align:center;direction:ltr;margin-top:13px;display:none}
+.confetti-box{position:fixed;inset:0;z-index:90;overflow:hidden;pointer-events:none}
+.confetti-piece{position:absolute;top:-24px;width:9px;height:15px;border-radius:3px;opacity:0;
+  animation:confettiFall var(--dur) cubic-bezier(.2,.7,.3,1) var(--delay) both}
+.confetti-piece.round{width:9px;height:9px;border-radius:50%}
+@media(min-width:640px){.grid{grid-template-columns:repeat(4,1fr)}.day{min-height:104px}.day .slot{font-size:10.5px}}
+@media(max-width:380px){.hero-mascot{width:76px;height:76px}.hero-copy h2{font-size:22px}
+  .stat{padding:13px;min-height:116px}.stat .n{font-size:24px}.topbar .hall{max-width:38vw}
+  .cal{gap:4px}.day{border-radius:14px;padding-inline:2px}.day .slot{font-size:8.8px}}
+.row:has(>.btn.small) .main{flex-basis:160px}
+.row:has(>.btn.small) .amt{font-size:15px}
+@media(max-width:430px){.cal{gap:4px}.day{padding-inline:2px}
+  .day .slot{font-size:8.4px;letter-spacing:-.2px}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .mascot,.fab{animation:none!important}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============================================================
+   فرحة — تسيير قاعات الحفلات
+   بدء محلي فوري: أول عرض من localStorage دون انتظار أي شبكة.
+   الخادم (Supabase) يُفحص في الخلفية بمهلة، وفشله لا يمسّ
+   الجلسة ولا البيانات أبدًا.
+   ============================================================ */
+const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxldmd3bWRmdHZwY2tjcXBld2dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjYzODcsImV4cCI6MjExMTY0MjM4N30.1EHvYaprZtDj5OQZ5IQPfZ_4ngI95HMttJdGzlCMBrk";
+const OWNER_EMAIL="adnanea207@gmail.com";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=n=>Math.round(Number(n)||0).toLocaleString("fr-FR").replace(/,/g," ")+" دج";
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const MONTHS=["جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DOW=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+function dateAr(ds){if(!ds)return"";const[y,m,d]=ds.split("-").map(Number);
+  const dt=new Date(y,m-1,d);return DOW[(dt.getDay()+1)%7]+" "+d+" "+MONTHS[m-1]+" "+y}
+
+/* ---------- هوية بصرية وحركات: أيقونات وشخصية أصلية مرسومة SVG ---------- */
+const ICON_PATHS={
+  hall:'<path d="M3 21h18"/><path d="M5 21v-9"/><path d="M9.5 21v-9"/><path d="M14.5 21v-9"/><path d="M19 21v-9"/><path d="m3 12 9-7 9 7"/><path d="M12 5V3"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 15h.01M12 15h.01M16 15h.01"/>',
+  booking:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5Z"/><path d="M13 6v2M13 11v2M13 16v2"/>',
+  sparkles:'<path d="m12 3 1.7 4.6L18 9l-4.3 1.4L12 15l-1.7-4.6L6 9l4.3-1.4Z"/><path d="m19 14 .8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8Z"/><path d="m5 15 .7 1.8L7.5 17.5l-1.8.7L5 20l-.7-1.8L2.5 17.5l1.8-.7Z"/>',
+  wallet:'<path d="M4 7a2 2 0 0 1 2-2h12v3"/><path d="M4 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2Z"/><path d="M16.5 14.5h.01"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>',
+  check:'<path d="m5 12.5 4.2 4.2L19 7"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.8h.01"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  receipt:'<path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M17.5 15.2A5.5 5.5 0 0 1 21 20"/>',
+  key:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/>',
+  crown:'<path d="m3 8 4.5 3L12 5l4.5 6L21 8l-1.7 10H4.7Z"/><path d="M5 21h14"/>',
+  party:'<path d="m4 20 4.5-11L20 4l-5 11.5Z"/><path d="M8.5 9 15 15.5"/><path d="M17 2v2M21 6h-2M20.5 11 19 9.5"/>'
+};
+function icon(name,cls){
+  return `<svg class="ic-svg ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||""}</svg>`;
+}
+function mascot(cls){
+  return `<svg class="mascot ${cls||""}" viewBox="0 0 120 120" role="img" aria-label="نجمة فرحة">
+    <path d="M38 67 22 58" stroke="#6d1a47" stroke-width="6" stroke-linecap="round"/>
+    <path d="M82 67 99 54" stroke="#6d1a47" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="20" cy="57" r="6" fill="#ffd970" stroke="#6d1a47" stroke-width="3"/>
+    <circle cx="101" cy="52" r="6" fill="#ffd970" stroke="#6d1a47" stroke-width="3"/>
+    <path d="M60 27 70.5 49.5 95 52 76.5 67.5 82.5 92 60 79 37.5 92 43.5 67.5 25 52 49.5 49.5Z"
+      fill="#f6c945" stroke="#6d1a47" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M60 3 79 34H41Z" fill="#a8326d" stroke="#6d1a47" stroke-width="3" stroke-linejoin="round"/>
+    <path d="m50 20 11 14M63 10l7 24" stroke="#ffe29a" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="5" r="6" fill="#fff3c4" stroke="#6d1a47" stroke-width="3"/>
+    <circle cx="51" cy="61" r="3.4" fill="#3a1228"/><circle cx="69" cy="61" r="3.4" fill="#3a1228"/>
+    <circle cx="52.2" cy="59.8" r="1.1" fill="#fff"/><circle cx="70.2" cy="59.8" r="1.1" fill="#fff"/>
+    <path d="M52 69q8 7 16 0" fill="none" stroke="#6d1a47" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="43" cy="68" rx="5" ry="3.2" fill="#ff9fbd" opacity=".85"/>
+    <ellipse cx="77" cy="68" rx="5" ry="3.2" fill="#ff9fbd" opacity=".85"/>
+    <circle cx="17" cy="30" r="3" fill="#7ed6a5"/><circle cx="104" cy="28" r="3.4" fill="#8fc7ff"/>
+    <rect x="12" y="82" width="7" height="3.5" rx="1.7" fill="#ff8fb8" transform="rotate(-24 15 84)"/>
+    <rect x="101" y="84" width="7" height="3.5" rx="1.7" fill="#f2c94c" transform="rotate(24 104 86)"/>
+  </svg>`;
+}
+function emptyState(html){
+  return `<div class="empty">${mascot("mascot-empty")}<div>${html}</div></div>`;
+}
+function celebrate(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const box=document.createElement("div");box.className="confetti-box";box.setAttribute("aria-hidden","true");
+  const colors=["#f2c94c","#a8326d","#ff8fb8","#35b879","#5aa7e8","#7a2050"];
+  for(let i=0;i<44;i++){
+    const piece=document.createElement("span");
+    piece.className="confetti-piece"+(i%4===0?" round":"");
+    piece.style.left=(Math.random()*100)+"%";
+    piece.style.background=colors[i%colors.length];
+    piece.style.setProperty("--drift",((Math.random()*180)-90)+"px");
+    piece.style.setProperty("--spin",((Math.random()*720)-360)+"deg");
+    piece.style.setProperty("--dur",(1.25+Math.random()*.75)+"s");
+    piece.style.setProperty("--delay",(Math.random()*.22)+"s");
+    box.appendChild(piece);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(),2400);
+}
+function animateCounters(){
+  const els=[...document.querySelectorAll("[data-count]")];
+  const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  els.forEach(el=>{
+    const target=Number(el.dataset.count)||0, money=el.dataset.money==="1";
+    const render=v=>{el.textContent=money?fmt(v):String(Math.round(v))};
+    if(reduced||target===0){render(target);return}
+    const start=performance.now(),duration=720;
+    const tick=now=>{
+      const t=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-t,3);
+      render(target*eased);
+      if(t<1)requestAnimationFrame(tick);else render(target);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+async function sha256(txt){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+
+/* ---------- الحالة والتخزين المحلي ---------- */
+const LS_USERS="farha_users_v1", LS_SESSION="farha_session_v1";
+function loadUsers(){try{return JSON.parse(localStorage.getItem(LS_USERS))||{}}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem(LS_USERS,JSON.stringify(u))}
+function loadSession(){try{return JSON.parse(localStorage.getItem(LS_SESSION))}catch(e){return null}}
+function saveSession(s){if(s)localStorage.setItem(LS_SESSION,JSON.stringify(s));
+  else localStorage.removeItem(LS_SESSION)}
+
+function blankState(hallName){
+  return {hall:{name:hallName||"قاعتي",city:"",capacity:"",phone:"",baseMorning:80000,baseEvening:120000},
+    team:[],services:[],bookings:[],expenses:[],codes:{},
+    sub:{trialStart:Date.now(),until:null},seq:0};
+}
+function demoState(){
+  const s=blankState("قاعة الياسمين");
+  s.hall={name:"قاعة الياسمين",city:"بومرداس",capacity:400,phone:"0550 00 00 00",
+    baseMorning:80000,baseEvening:130000};
+  s.services=[
+    {id:"sv1",name:"المطعم والعشاء",type:"person",price:1800,provider:"مطبخ النور"},
+    {id:"sv2",name:"الديكور والزهور",type:"fixed",price:45000,provider:"ديكور الأميرة"},
+    {id:"sv3",name:"التصوير والفيديو",type:"fixed",price:35000,provider:"استوديو الفرح"},
+    {id:"sv4",name:"حلويات وطارتة",type:"table",price:2500,provider:"حلويات الملكة"},
+    {id:"sv5",name:"كراء سيارة العروس",type:"fixed",price:20000,provider:""},
+    {id:"sv6",name:"دي جي وفرقة",type:"fixed",price:30000,provider:"فرقة الأندلس"}];
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const D=(off)=>{const d=new Date(y,m,now.getDate()+off);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+  const mk=(off,period,client,occ,guests,tables,svc,deposit,pays,notes)=>({
+    id:uid()+off+period,client,phone:"0661 00 00 00",date:D(off),period,occasion:occ,
+    guests,tables,base:period==="morning"?80000:130000,
+    services:svc.map(([sid,qty])=>({sid,qty})),deposit,
+    payments:pays.map(([a,l])=>({amount:a,label:l,date:D(off-20)})),
+    notes:notes||"",status:"confirmed",createdAt:Date.now()-off*864e5});
+  s.bookings=[
+    mk(3,"evening","عائلة بن عمر","عرس",300,30,[["sv1",300],["sv2",1],["sv3",1],["sv4",30]],100000,[],"العروس تصل على 19:00"),
+    mk(3,"morning","عائلة حمداني","خطوبة",120,12,[["sv4",12],["sv6",1]],30000,[]),
+    mk(9,"evening","عائلة مرابط","عرس",350,35,[["sv1",350],["sv2",1],["sv3",1],["sv5",1],["sv6",1]],150000,[[50000,"دفعة ثانية"]]),
+    mk(16,"evening","عائلة سعدي","عرس",250,25,[["sv1",250],["sv3",1]],80000,[]),
+    mk(-6,"evening","عائلة بوقرة","عرس",280,28,[["sv1",280],["sv2",1],["sv4",28]],120000,[[200000,"تسديد كامل"]]),
+    mk(-13,"morning","عائلة زروقي","ختان",100,10,[["sv4",10]],20000,[[85000,"تسديد كامل"]])];
+  s.expenses=[
+    {id:uid()+"e1",label:"تنظيف القاعة بعد عرس بوقرة",amount:8000,date:D(-5),bookingId:s.bookings[4].id},
+    {id:uid()+"e2",label:"كهرباء وماء الشهر",amount:15000,date:D(-2),bookingId:""},
+    {id:uid()+"e3",label:"صيانة المكيفات",amount:12000,date:D(-9),bookingId:""}];
+  s.team=[{id:uid()+"t1",name:"أمين",role:"مسؤول الحجوزات",perms:["bookings","agenda"]},
+          {id:uid()+"t2",name:"خديجة",role:"المحاسبة",perms:["finance"]}];
+  s.sub={trialStart:Date.now(),until:null};
+  return s;
+}
+
+/* ---------- حسابات محلية + خادم في الخلفية ---------- */
+let session=loadSession();           // {email, demo, sb:{access_token,refresh_token,user}|null}
+let state=null;                      // حالة القاعة الحالية
+let view="dash", calCursor=null, bkFilter="upcoming";
+let serverNote="";                   // ملاحظة اتصال ضعيف/مزامنة
+
+function stateKey(){return session.demo?"farha_state_demo":"farha_state_"+session.email}
+function persist(){if(state)localStorage.setItem(stateKey(),JSON.stringify(state));
+  queueServerSave()}
+function loadState(){
+  try{const raw=localStorage.getItem(stateKey());
+    if(raw){state=JSON.parse(raw);return}}catch(e){}
+  state=session.demo?demoState():blankState(session.hallName);
+  persist();
+}
+
+/* خادم Supabase: مهلة 8 ثوانٍ، فشل صامت يحفظ الجلسة والبيانات */
+async function sbFetch(path,opts){
+  opts=opts||{};const h={"apikey":SB_KEY,"Content-Type":"application/json"};
+  if(session&&session.sb&&session.sb.access_token)
+    h["Authorization"]="Bearer "+session.sb.access_token;
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+  try{return await fetch(SB_URL+path,{method:opts.method||"GET",headers:h,
+    body:opts.body,signal:ctl.signal})}finally{clearTimeout(t)}
+}
+async function sbRpc(name,args){
+  const r=await sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});
+  if(!r.ok)throw new Error("rpc "+r.status);
+  return r.json();
+}
+let saveTimer=null;
+function queueServerSave(){
+  if(!session||session.demo||!session.sb)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    try{await sbRpc("farha_api_save_state",{p_data:state});
+      if(serverNote){serverNote="";renderBanner()}}
+    catch(e){/* المزامنة تنتظر: البيانات محفوظة محليًا */}
+  },1500);
+}
+async function serverCheck(){
+  if(!session||session.demo||!session.sb)return;
+  try{
+    const st=await sbRpc("farha_api_my_status",{});
+    if(st&&st.state==="active"&&st.until){
+      state.sub.until=new Date(st.until).getTime();persistLocalOnly()}
+    if(serverNote){serverNote="";renderBanner()}
+  }catch(e){
+    serverNote="الاتصال بالخادم ضعيف الآن. حسابك وبياناتك محفوظة على هذا الجهاز، "+
+      "وتتم المزامنة تلقائيًا عند عودة الاتصال.";
+    renderBanner();
+  }
+}
+function persistLocalOnly(){if(state)localStorage.setItem(stateKey(),JSON.stringify(state))}
+
+/* ---------- حسابات الحجز والمالية ---------- */
+const svcById=id=>state.services.find(s=>s.id===id);
+function svcLineTotal(b,line){const s=svcById(line.sid);if(!s)return 0;
+  return s.price*(Number(line.qty)||0)}
+function bookingTotal(b){return (Number(b.base)||0)+
+  (b.services||[]).reduce((a,l)=>a+svcLineTotal(b,l),0)}
+function bookingPaid(b){return (Number(b.deposit)||0)+
+  (b.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0)}
+function bookingLeft(b){return bookingTotal(b)-bookingPaid(b)}
+function bookingExpenses(b){return state.expenses.filter(e=>e.bookingId===b.id)
+  .reduce((a,e)=>a+(Number(e.amount)||0),0)}
+function activeBookings(){return state.bookings.filter(b=>b.status!=="cancelled")}
+function conflict(date,period,exceptId){
+  return activeBookings().find(b=>b.date===date&&b.period===period&&b.id!==exceptId)}
+function subState(){
+  if(session.demo)return{state:"demo"};
+  const now=Date.now();
+  if(state.sub.until&&state.sub.until>now)return{state:"active",until:state.sub.until};
+  const trialUntil=state.sub.trialStart+3*864e5;
+  if(trialUntil>now)return{state:"trial",until:trialUntil};
+  return{state:"locked"};
+}
+const periodAr=p=>p==="morning"?"صباحًا":"مساءً";
+
+/* ---------- بوابة الدخول ---------- */
+let gateMode="home"; // home | login | signup
+function renderGate(err){
+  const forms={
+    home:`<button class="btn gold" onclick="enterDemo()">${icon("eye")} جرّب الوضع التجريبي</button>
+      <button class="btn" onclick="gateMode='signup';renderGate()">${icon("hall")} إنشاء حساب قاعتي</button>
+      <button class="btn ghost" onclick="gateMode='login';renderGate()">${icon("key")} عندي حساب، تسجيل الدخول</button>
+      <p class="note">أجندة حجوزات صباح/مساء، منع الحجز المكرر، تتبع العربون
+      والمتبقي، خدمات ومالية قاعتك في مكان واحد. تجربة 3 أيام، وللاشتراك راسلنا.</p>`,
+    login:`<label>البريد الإلكتروني</label><input id="gEmail" type="email" dir="ltr" autocomplete="email">
+      <label>كلمة السر</label><input id="gPass" type="password" dir="ltr" autocomplete="current-password">
+      <button class="btn" onclick="doLogin()">تسجيل الدخول</button>
+      <div class="gate-links"><button onclick="gateMode='home';renderGate()">رجوع</button> ·
+      <button onclick="gateMode='signup';renderGate()">إنشاء حساب</button></div>`,
+    signup:`<label>اسم القاعة</label><input id="gHall" placeholder="مثال: قاعة الياسمين">
+      <label>البريد الإلكتروني</label><input id="gEmail" type="email" dir="ltr" autocomplete="email">
+      <label>كلمة السر</label><input id="gPass" type="password" dir="ltr" autocomplete="new-password">
+      <button class="btn" onclick="doSignup()">إنشاء الحساب وبدء التجربة</button>
+      <div class="gate-links"><button onclick="gateMode='home';renderGate()">رجوع</button> ·
+      <button onclick="gateMode='login';renderGate()">عندي حساب</button></div>`};
+  $("#app").innerHTML=`<div class="gate">
+    <div class="logo">${mascot()}</div><div class="brand">فرحة</div>
+    <div class="tagline">تسيير قاعات الحفلات: حجوزات، خدمات، ومالية بلا دفتر وبلا نسيان</div>
+    <div class="gate-card">${forms[gateMode]}
+      <div class="err" id="gErr" ${err?'style="display:block"':''}>${esc(err||"")}</div>
+    </div></div>`;
+}
+function enterDemo(){session={demo:true,email:"demo"};saveSession(session);
+  loadState();view="dash";renderApp()}
+async function doSignup(){
+  const hall=$("#gHall").value.trim(),email=$("#gEmail").value.trim().toLowerCase(),
+        pass=$("#gPass").value;
+  if(!hall)return renderGate("اكتب اسم القاعة.");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return renderGate("اكتب بريدًا إلكترونيًا صحيحًا.");
+  if(pass.length<6)return renderGate("كلمة السر 6 أحرف على الأقل.");
+  const users=loadUsers();
+  if(users[email])return renderGate("هذا البريد مسجل أصلًا، سجّل الدخول.");
+  users[email]={passHash:await sha256(email+":"+pass),hallName:hall,createdAt:Date.now()};
+  saveUsers(users);
+  session={demo:false,email,hallName:hall,sb:null};saveSession(session);
+  loadState();state.hall.name=hall;persist();view="dash";renderApp();
+  sbAuth("signup",email,pass); // في الخلفية دون حجب الدخول
+}
+async function doLogin(){
+  const email=$("#gEmail").value.trim().toLowerCase(),pass=$("#gPass").value;
+  const users=loadUsers(),u=users[email];
+  if(u&&u.passHash===await sha256(email+":"+pass)){
+    session={demo:false,email,hallName:u.hallName,sb:null};saveSession(session);
+    loadState();view="dash";renderApp();sbAuth("login",email,pass);return;
+  }
+  // لا حساب محلي: جرّب الخادم (حساب أُنشئ من جهاز آخر)
+  toast("جارٍ التحقق من الخادم…");
+  const ok=await sbAuth("login",email,pass,true);
+  if(ok){users[email]={passHash:await sha256(email+":"+pass),hallName:"قاعتي",createdAt:Date.now()};
+    saveUsers(users);session={demo:false,email,hallName:"قاعتي",sb:ok};saveSession(session);
+    loadState();view="dash";renderApp();serverCheck();return}
+  renderGate("البريد أو كلمة السر غير صحيحة.");
+}
+async function sbAuth(kind,email,pass,returnSession){
+  try{
+    const path=kind==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+    const r=await sbFetch(path,{method:"POST",body:JSON.stringify({email,password:pass})});
+    if(!r.ok)return null;
+    const d=await r.json();
+    const sb=d.access_token?{access_token:d.access_token,refresh_token:d.refresh_token,user:d.user}:null;
+    if(sb&&session&&!returnSession){session.sb=sb;saveSession(session);serverCheck();queueServerSave()}
+    return sb;
+  }catch(e){return null}
+}
+function logout(){session=null;state=null;saveSession(null);gateMode="home";renderGate()}
+
+/* ---------- هيكل التطبيق ---------- */
+const NAV=[["dash","hall","اللوحة"],["agenda","calendar","الأجندة"],["bookings","booking","الحجوزات"],
+  ["services","sparkles","الخدمات"],["finance","wallet","المالية"],["settings","settings","الإعدادات"]];
+function renderApp(){
+  const sub=subState();
+  if(sub.state==="locked")return renderLocked();
+  const chip=session.demo?'<span class="chip demo">'+icon("eye")+' وضع تجريبي</span>'
+    :sub.state==="trial"?'<span class="chip">تجربة: '+Math.max(1,Math.ceil((sub.until-Date.now())/864e5))+' يوم</span>'
+    :'<span class="chip">'+icon("check")+' اشتراك فعّال</span>';
+  $("#app").innerHTML=`
+  <div class="topbar"><div class="brand-lockup">${mascot("brand-mascot")}<div>
+    <div class="t">فرحة</div>
+    <div class="hall">${esc(state.hall.name)}${state.hall.city?" — "+esc(state.hall.city):""}</div></div></div>
+    <div class="sp"></div>${chip}</div>
+  <div class="banner" id="banner"></div>
+  <div class="wrap" id="view"></div>
+  ${["bookings","agenda","dash"].includes(view)?'<button class="fab" onclick="openBooking()" aria-label="حجز جديد">'+icon("plus")+'</button>':""}
+  <nav class="nav">${NAV.map(([v,ic,l])=>
+    `<button class="${view===v?"on":""}" onclick="view='${v}';renderApp()">
+     <span class="ic">${icon(ic)}</span>${l}</button>`).join("")}</nav>`;
+  renderBanner();
+  ({dash:vDash,agenda:vAgenda,bookings:vBookings,services:vServices,
+    finance:vFinance,settings:vSettings}[view])();
+}
+function renderBanner(){
+  const b=$("#banner");if(!b)return;
+  if(session.demo){b.className="banner show";
+    b.innerHTML="أنت في الوضع التجريبي ببيانات جاهزة: جرّب كل شيء بحرية. "+
+      '<button onclick="resetDemo()">إعادة البيانات</button>'+
+      '<button onclick="logout()">إنشاء حسابي</button>';return}
+  if(serverNote){b.className="banner show";
+    b.innerHTML=esc(serverNote)+'<button onclick="serverCheck()">إعادة المحاولة</button>';return}
+  b.className="banner";b.innerHTML="";
+}
+function resetDemo(){localStorage.removeItem("farha_state_demo");loadState();renderApp();
+  toast("أُعيدت البيانات التجريبية")}
+
+/* ---------- لوحة القيادة ---------- */
+function vDash(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const monthBk=activeBookings().filter(b=>{const[yy,mm]=b.date.split("-").map(Number);
+    return yy===y&&mm===m+1});
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const bookedSlots=monthBk.length, freeSlots=daysInMonth*2-bookedSlots;
+  const seasonIncome=activeBookings().reduce((a,b)=>a+bookingPaid(b),0);
+  const receivable=activeBookings().filter(b=>b.date>=todayStr())
+    .reduce((a,b)=>a+Math.max(0,bookingLeft(b)),0);
+  const upcoming=activeBookings().filter(b=>b.date>=todayStr())
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.period.localeCompare(b.period)).slice(0,5);
+  const recent=[...state.bookings].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  $("#view").innerHTML=`
+  <section class="hero-card">${mascot("hero-mascot")}
+    <div class="hero-copy"><span class="hero-kicker">${icon("sparkles")} ${esc(state.hall.name)}</span>
+      <h2>لوحة قيادة قاعتك</h2><p>${dateAr(todayStr())}</p></div>
+  </section>
+  <div class="grid">
+    <div class="stat tone-plum"><span class="stat-icon">${icon("calendar")}</span>
+      <div class="n" data-count="${bookedSlots}">${bookedSlots}</div><div class="l">فترة محجوزة هذا الشهر</div></div>
+    <div class="stat tone-mint"><span class="stat-icon">${icon("sparkles")}</span>
+      <div class="n" data-count="${freeSlots}">${freeSlots}</div><div class="l">فترة حرة هذا الشهر</div></div>
+    <div class="stat gold tone-gold"><span class="stat-icon">${icon("wallet")}</span>
+      <div class="n" style="font-size:20px" data-count="${seasonIncome}" data-money="1">${fmt(seasonIncome)}</div>
+      <div class="l">ما قُبض من الحجوزات</div></div>
+    <div class="stat tone-sky"><span class="stat-icon">${icon("clock")}</span>
+      <div class="n" style="font-size:20px" data-count="${receivable}" data-money="1">${fmt(receivable)}</div>
+      <div class="l">متبقٍّ عند الزبائن القادمين</div></div>
+  </div>
+  <div class="card"><h3>${icon("party")} أقرب المناسبات</h3>
+    ${upcoming.length?upcoming.map(b=>bookingRow(b)).join("")
+      :emptyState("لا حجوزات قادمة بعد.<br>اضغط + لإضافة أول حجز.")}</div>
+  <div class="card"><h3>${icon("clock")} آخر العمليات</h3>
+    ${recent.length?recent.map(b=>`<div class="row"><div class="main">
+      <div class="title">${esc(b.client)} — ${esc(b.occasion)}</div>
+      <div class="sub">${dateAr(b.date)} ${periodAr(b.period)} · عربون ${fmt(b.deposit)}</div></div>
+      <span class="amt">${fmt(bookingTotal(b))}</span></div>`).join("")
+      :emptyState("لا عمليات بعد.")}</div>`;
+  animateCounters();
+}
+function bookingRow(b){
+  const left=bookingLeft(b);
+  return `<div class="row" onclick="openBooking('${b.id}')" style="cursor:pointer">
+    <div class="main"><div class="title">${esc(b.client)} — ${esc(b.occasion)}</div>
+    <div class="sub">${dateAr(b.date)} · ${b.guests||0} ضيف · المجموع ${fmt(bookingTotal(b))}</div></div>
+    <span class="pill ${b.period==="morning"?"m":"e"}">${icon(b.period==="morning"?"sun":"moon")} ${periodAr(b.period)}</span>
+    ${left>0?`<span class="pill warn">${icon("alert")} بقي ${fmt(left)}</span>`
+             :'<span class="pill ok">'+icon("check")+' مُسدَّد</span>'}</div>`;
+}
+
+/* ---------- الأجندة الشهرية ---------- */
+function vAgenda(){
+  if(!calCursor){const n=new Date();calCursor={y:n.getFullYear(),m:n.getMonth()}}
+  const{y,m}=calCursor;
+  const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+  const startOffset=(first.getDay()+1)%7; // الأسبوع يبدأ السبت
+  let cells=DOW.map(d=>`<div class="dow">${d.slice(0,4)}</div>`).join("");
+  for(let i=0;i<startOffset;i++)cells+='<div class="day out"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const mo=conflict(ds,"morning"),ev=conflict(ds,"evening");
+    cells+=`<div class="day ${ds===todayStr()?"today":""} ${mo||ev?"has-booked":""}"
+      style="animation-delay:${(d%7)*28}ms">
+      <div class="dn">${d}</div>
+      <div class="slot ${mo?"m":"free"}" ${mo?`onclick="openBooking('${mo.id}')"`:`onclick="openBooking(null,'${ds}','morning')"`}>${icon("sun")}<span>${mo?esc(mo.client):"صباح حر"}</span></div>
+      <div class="slot ${ev?"e":"free evening-free"}" ${ev?`onclick="openBooking('${ev.id}')"`:`onclick="openBooking(null,'${ds}','evening')"`}>${icon("moon")}<span>${ev?esc(ev.client):"مساء حر"}</span></div>
+    </div>`;
+  }
+  $("#view").innerHTML=`
+  <div class="cal-head"><button onclick="calMove(-1)">›</button>
+    <h3>${MONTHS[m]} ${y}</h3><button onclick="calMove(1)">‹</button></div>
+    <div class="cal">${cells}</div>
+    <div class="legend"><span><i style="background:linear-gradient(135deg,#ffe28a,#f2b93b)"></i>محجوز صباحًا</span>
+    <span><i style="background:linear-gradient(135deg,#a8326d,#5d1740)"></i>محجوز مساءً</span>
+    <span><i style="background:linear-gradient(135deg,#eafff2,#dff6e9);border:1px dashed #9ed9b7"></i>فترة حرة</span>
+    <span>اضغط فترة حرة لإضافة حجز</span></div>`;
+}
+function calMove(d){calCursor.m+=d;
+  if(calCursor.m<0){calCursor.m=11;calCursor.y--}
+  if(calCursor.m>11){calCursor.m=0;calCursor.y++}
+  renderApp()}
+
+/* ---------- الحجوزات ---------- */
+function vBookings(){
+  let list=[...state.bookings].sort((a,b)=>a.date.localeCompare(b.date));
+  if(bkFilter==="upcoming")list=list.filter(b=>b.date>=todayStr()&&b.status!=="cancelled");
+  if(bkFilter==="past")list=list.filter(b=>b.date<todayStr()&&b.status!=="cancelled").reverse();
+  if(bkFilter==="unpaid")list=list.filter(b=>b.status!=="cancelled"&&bookingLeft(b)>0);
+  $("#view").innerHTML=`
+  <div class="seg">${[["upcoming","القادمة"],["unpaid","غير مُسدَّدة"],["past","الماضية"],["all","الكل"]]
+    .map(([f,l])=>`<button class="${bkFilter===f?"on":""}"
+      onclick="bkFilter='${f}';renderApp()">${l}</button>`).join("")}</div>
+  <div class="card"><h3>${icon("booking")} الحجوزات (${list.length})</h3>
+    ${list.length?list.map(b=>bookingRow(b)).join("")
+      :emptyState("لا حجوزات هنا بعد.")}</div>`;
+}
+let sheetBooking=null; // نسخة عمل داخل النافذة
+function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").classList.add("show")}
+function closeSheet(){$("#sheetBg").classList.remove("show");sheetBooking=null}
+$("#sheetBg").addEventListener("click",e=>{if(e.target.id==="sheetBg")closeSheet()});
+
+function openBooking(id,date,period){
+  const orig=id?state.bookings.find(b=>b.id===id):null;
+  sheetBooking=orig?JSON.parse(JSON.stringify(orig)):{
+    id:null,client:"",phone:"",date:date||todayStr(),period:period||"evening",
+    occasion:"عرس",guests:200,tables:20,
+    base:(period==="morning"?state.hall.baseMorning:state.hall.baseEvening),
+    services:[],deposit:0,payments:[],notes:"",status:"confirmed"};
+  renderBookingSheet();
+}
+function renderBookingSheet(err){
+  const b=sheetBooking,isNew=!b.id;
+  const svcRows=state.services.map(s=>{
+    const line=b.services.find(l=>l.sid===s.id);
+    const defQty=s.type==="person"?b.guests:s.type==="table"?b.tables:1;
+    return `<div class="svc-pick ${line?"on":""}">
+      <input type="checkbox" ${line?"checked":""} onchange="toggleSvc('${s.id}',this.checked)">
+      <div style="flex:1"><b>${esc(s.name)}</b>
+        <div class="sub" style="font-size:12px;color:var(--muted)">${fmt(s.price)}
+        ${s.type==="person"?"للشخص":s.type==="table"?"للطاولة":"ثابت"}
+        ${s.provider?" · "+esc(s.provider):""}</div></div>
+      ${line?`<input class="qty" type="number" min="1" value="${line.qty}"
+        onchange="setSvcQty('${s.id}',this.value)" aria-label="الكمية">`:""}
+    </div>`}).join("");
+  const total=bookingTotal(b),paid=bookingPaid(b),left=total-paid;
+  openSheet(`
+  <h3>${icon("party")} ${isNew?"حجز جديد":"حجز "+esc(b.client)}</h3>
+  <div class="two">
+    <div><label>اسم الزبون</label><input id="bClient" value="${esc(b.client)}"></div>
+    <div><label>هاتف الزبون</label><input id="bPhone" dir="ltr" value="${esc(b.phone)}"></div>
+  </div>
+  <div class="two">
+    <div><label>التاريخ</label><input id="bDate" type="date" value="${b.date}"></div>
+    <div><label>الفترة</label><select id="bPeriod" onchange="bkField('period',this.value)">
+      <option value="morning" ${b.period==="morning"?"selected":""}>صباحًا</option>
+      <option value="evening" ${b.period==="evening"?"selected":""}>مساءً</option></select></div>
+  </div>
+  <div class="two">
+    <div><label>نوع المناسبة</label><select id="bOcc">
+      ${["عرس","خطوبة","ختان","حفلة تخرج","عيد ميلاد","أخرى"].map(o=>
+        `<option ${b.occasion===o?"selected":""}>${o}</option>`).join("")}</select></div>
+    <div><label>سعر القاعة لهذه الفترة (دج)</label>
+      <input id="bBase" type="number" min="0" value="${b.base}"
+        onchange="bkField('base',Number(this.value)||0)"></div>
+  </div>
+  <div class="two">
+    <div><label>عدد الضيوف</label><input id="bGuests" type="number" min="0" value="${b.guests}"
+      onchange="bkField('guests',Number(this.value)||0)"></div>
+    <div><label>عدد الطاولات</label><input id="bTables" type="number" min="0" value="${b.tables}"
+      onchange="bkField('tables',Number(this.value)||0)"></div>
+  </div>
+  <label>الخدمات المختارة</label>
+  ${state.services.length?svcRows:emptyState("لا خدمات بعد، أضفها من تبويب الخدمات.")}
+  <div class="two">
+    <div><label>العربون المقبوض (دج)</label><input id="bDeposit" type="number" min="0"
+      value="${b.deposit}" onchange="bkField('deposit',Number(this.value)||0)"></div>
+    <div><label>ملاحظات</label><input id="bNotes" value="${esc(b.notes)}"></div>
+  </div>
+  <div class="total-box" id="bookingTotals">المجموع: <b>${fmt(total)}</b><br>
+    المقبوض: <b>${fmt(paid)}</b> · المتبقي: <b>${fmt(left)}</b></div>
+  ${err?`<div class="err" style="display:block">${esc(err)}</div>`:""}
+  <button class="btn gold" onclick="saveBooking()">${isNew?"حفظ الحجز":"حفظ التعديلات"}</button>
+  ${!isNew?`<div class="two" style="margin-top:4px">
+    <button class="btn ghost" onclick="openPayment('${b.id}')">${icon("wallet")} تسجيل دفعة</button>
+    <button class="btn danger" onclick="cancelBooking('${b.id}')">إلغاء الحجز</button></div>
+    ${(b.payments||[]).length?`<div class="card" style="box-shadow:none"><h3>الدفعات المسجلة</h3>
+      ${b.payments.map(p=>`<div class="kv"><span>${esc(p.label||"دفعة")} · ${dateAr(p.date)}</span>
+        <b>${fmt(p.amount)}</b></div>`).join("")}</div>`:""}`:""}
+  <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function bkSyncFromForm(){
+  const b=sheetBooking;
+  b.client=$("#bClient").value.trim();b.phone=$("#bPhone").value.trim();
+  b.date=$("#bDate").value;b.period=$("#bPeriod").value;b.occasion=$("#bOcc").value;
+  b.base=Number($("#bBase").value)||0;b.guests=Number($("#bGuests").value)||0;
+  b.tables=Number($("#bTables").value)||0;b.deposit=Number($("#bDeposit").value)||0;
+  b.notes=$("#bNotes").value.trim();
+}
+function refreshBookingTotals(){
+  const box=$("#bookingTotals");if(!box||!sheetBooking)return;
+  const total=bookingTotal(sheetBooking),paid=bookingPaid(sheetBooking);
+  box.innerHTML=`المجموع: <b>${fmt(total)}</b><br>
+    المقبوض: <b>${fmt(paid)}</b> · المتبقي: <b>${fmt(total-paid)}</b>`;
+}
+function bkField(k,v){bkSyncFromForm();sheetBooking[k]=v;
+  if(k==="period"){sheetBooking.base=v==="morning"?state.hall.baseMorning:state.hall.baseEvening;
+    renderBookingSheet();return}
+  refreshBookingTotals()}
+function toggleSvc(sid,on){bkSyncFromForm();const b=sheetBooking;
+  if(on){const s=svcById(sid);
+    b.services.push({sid,qty:s.type==="person"?b.guests:s.type==="table"?b.tables:1})}
+  else b.services=b.services.filter(l=>l.sid!==sid);
+  renderBookingSheet()}
+function setSvcQty(sid,v){bkSyncFromForm();
+  const l=sheetBooking.services.find(l=>l.sid===sid);
+  if(l)l.qty=Math.max(1,Number(v)||1);refreshBookingTotals()}
+function saveBooking(){
+  bkSyncFromForm();const b=sheetBooking;
+  if(!b.client)return renderBookingSheet("اكتب اسم الزبون.");
+  if(!b.date)return renderBookingSheet("اختر تاريخ الحجز.");
+  const clash=conflict(b.date,b.period,b.id);
+  if(clash)return renderBookingSheet("هذه الفترة محجوزة أصلًا لـ«"+clash.client+
+    "» يوم "+dateAr(b.date)+" "+periodAr(b.period)+". اختر فترة أو يومًا آخر.");
+  if(b.id){const i=state.bookings.findIndex(x=>x.id===b.id);
+    state.bookings[i]={...b,status:"confirmed"}}
+  else{b.id=uid();b.createdAt=Date.now();b.status="confirmed";state.bookings.push(b)}
+  persist();closeSheet();renderApp();celebrate();toast("حُفظ الحجز ✔");
+}
+function cancelBooking(id){
+  const b=state.bookings.find(x=>x.id===id);if(!b)return;
+  if(!confirm("إلغاء حجز «"+b.client+"»؟ تبقى دفعاته في السجل ولا تعود الفترة محجوزة."))return;
+  b.status="cancelled";persist();closeSheet();renderApp();toast("أُلغي الحجز");
+}
+function openPayment(id){
+  const b=state.bookings.find(x=>x.id===id);if(!b)return;
+  openSheet(`<h3>${icon("wallet")} دفعة من ${esc(b.client)}</h3>
+    <p class="note" style="text-align:right">المتبقي الآن: <b>${fmt(bookingLeft(b))}</b></p>
+    <label>المبلغ (دج)</label><input id="pAmt" type="number" min="1" value="${Math.max(0,bookingLeft(b))}">
+    <label>الوصف</label><input id="pLabel" value="دفعة">
+    <button class="btn gold" onclick="savePayment('${id}')">تسجيل الدفعة</button>
+    <button class="btn ghost" onclick="openBooking('${id}')">رجوع للحجز</button>`);
+}
+function savePayment(id){
+  const amt=Number($("#pAmt").value)||0;
+  if(amt<=0)return toast("اكتب مبلغًا صحيحًا");
+  const b=state.bookings.find(x=>x.id===id);
+  b.payments=b.payments||[];
+  b.payments.push({amount:amt,label:$("#pLabel").value.trim()||"دفعة",date:todayStr()});
+  persist();renderApp();openBooking(id);toast("سُجّلت الدفعة ✔");
+}
+
+/* ---------- الخدمات ---------- */
+function vServices(){
+  $("#view").innerHTML=`
+  <button class="btn gold" onclick="openService()">${icon("plus")} إضافة خدمة</button>
+  <div class="card"><h3>${icon("sparkles")} خدمات القاعة (${state.services.length})</h3>
+  ${state.services.length?state.services.map(s=>`
+    <div class="row"><div class="main"><div class="title">${esc(s.name)}</div>
+      <div class="sub">${s.type==="person"?"بسعر للشخص":s.type==="table"?"بسعر للطاولة":"بسعر ثابت"}
+      ${s.provider?" · المقدم: "+esc(s.provider):""}</div></div>
+      <span class="amt">${fmt(s.price)}</span>
+      <button class="btn small ghost" onclick="openService('${s.id}')">تعديل</button></div>`).join("")
+    :emptyState("لا خدمات بعد.<br>أضف المطعم والديكور والتصوير وغيرها.")}
+  </div>`;
+}
+function openService(id){
+  const s=id?state.services.find(x=>x.id===id):{name:"",type:"fixed",price:"",provider:""};
+  openSheet(`<h3>${icon("sparkles")} ${id?"تعديل خدمة":"خدمة جديدة"}</h3>
+    <label>اسم الخدمة</label><input id="sName" value="${esc(s.name)}" placeholder="مثال: المطعم والعشاء">
+    <div class="two">
+      <div><label>طريقة التسعير</label><select id="sType">
+        <option value="fixed" ${s.type==="fixed"?"selected":""}>سعر ثابت</option>
+        <option value="person" ${s.type==="person"?"selected":""}>للشخص</option>
+        <option value="table" ${s.type==="table"?"selected":""}>للطاولة</option></select></div>
+      <div><label>السعر (دج)</label><input id="sPrice" type="number" min="0" value="${s.price}"></div>
+    </div>
+    <label>المقدم الخارجي (اختياري)</label>
+    <input id="sProvider" value="${esc(s.provider)}" placeholder="مثال: مطبخ النور">
+    <button class="btn gold" onclick="saveService('${id||""}')">حفظ الخدمة</button>
+    ${id?`<button class="btn danger" onclick="deleteService('${id}')">حذف الخدمة</button>`:""}
+    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function saveService(id){
+  const name=$("#sName").value.trim(),price=Number($("#sPrice").value)||0;
+  if(!name)return toast("اكتب اسم الخدمة");
+  const data={name,type:$("#sType").value,price,provider:$("#sProvider").value.trim()};
+  if(id)Object.assign(state.services.find(x=>x.id===id),data);
+  else state.services.push({id:uid(),...data});
+  persist();closeSheet();renderApp();toast("حُفظت الخدمة ✔");
+}
+function deleteService(id){
+  if(!confirm("حذف هذه الخدمة؟ الحجوزات القديمة تبقى كما هي في السجل."))return;
+  state.services=state.services.filter(x=>x.id!==id);
+  persist();closeSheet();renderApp();toast("حُذفت الخدمة");
+}
+
+/* ---------- المالية ---------- */
+function vFinance(){
+  const act=activeBookings();
+  const income=act.reduce((a,b)=>a+bookingPaid(b),0);
+  const receivable=act.reduce((a,b)=>a+Math.max(0,bookingLeft(b)),0);
+  const expTotal=state.expenses.reduce((a,e)=>a+(Number(e.amount)||0),0);
+  const profitRows=[...act].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,12);
+  $("#view").innerHTML=`
+  <div class="grid">
+    <div class="stat gold tone-gold"><span class="stat-icon">${icon("wallet")}</span><div class="n" style="font-size:20px">${fmt(income)}</div>
+      <div class="l">مداخيل مقبوضة</div></div>
+    <div class="stat tone-sky"><span class="stat-icon">${icon("clock")}</span><div class="n" style="font-size:20px">${fmt(receivable)}</div>
+      <div class="l">متبقٍّ عند الزبائن</div></div>
+    <div class="stat tone-plum"><span class="stat-icon">${icon("receipt")}</span><div class="n" style="font-size:20px">${fmt(expTotal)}</div>
+      <div class="l">المصاريف</div></div>
+    <div class="stat tone-mint"><span class="stat-icon">${icon("sparkles")}</span><div class="n" style="font-size:20px">${fmt(income-expTotal)}</div>
+      <div class="l">الصافي المقبوض</div></div>
+  </div>
+  <button class="btn gold" onclick="openExpense()">${icon("plus")} تسجيل مصروف</button>
+  <div class="card"><h3>${icon("party")} ربح كل مناسبة</h3>
+    ${profitRows.length?profitRows.map(b=>{
+      const profit=bookingTotal(b)-bookingExpenses(b);
+      return `<div class="row"><div class="main">
+        <div class="title">${esc(b.client)} — ${esc(b.occasion)}</div>
+        <div class="sub">${dateAr(b.date)} · المجموع ${fmt(bookingTotal(b))}
+        · مصاريفها ${fmt(bookingExpenses(b))} · بقي ${fmt(Math.max(0,bookingLeft(b)))}</div></div>
+        <span class="amt ${profit>=0?"ok":"bad"}">${fmt(profit)}</span></div>`}).join("")
+      :emptyState("لا مناسبات بعد.")}</div>
+  <div class="card"><h3>${icon("receipt")} المصاريف</h3>
+    ${state.expenses.length?[...state.expenses].sort((a,b)=>b.date.localeCompare(a.date))
+      .map(e=>`<div class="row"><div class="main"><div class="title">${esc(e.label)}</div>
+        <div class="sub">${dateAr(e.date)}</div></div>
+        <span class="amt bad">-${fmt(e.amount)}</span>
+        <button class="btn small ghost" onclick="deleteExpense('${e.id}')">حذف</button></div>`).join("")
+      :emptyState("لا مصاريف مسجلة.")}</div>`;
+}
+function openExpense(){
+  openSheet(`<h3>${icon("receipt")} مصروف جديد</h3>
+    <label>الوصف</label><input id="eLabel" placeholder="مثال: تنظيف القاعة">
+    <div class="two">
+      <div><label>المبلغ (دج)</label><input id="eAmt" type="number" min="1"></div>
+      <div><label>التاريخ</label><input id="eDate" type="date" value="${todayStr()}"></div>
+    </div>
+    <label>مرتبط بمناسبة (اختياري)</label><select id="eBooking">
+      <option value="">مصروف عام للقاعة</option>
+      ${activeBookings().sort((a,b)=>b.date.localeCompare(a.date)).map(b=>
+        `<option value="${b.id}">${esc(b.client)} — ${dateAr(b.date)}</option>`).join("")}
+    </select>
+    <button class="btn gold" onclick="saveExpense()">حفظ المصروف</button>
+    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function saveExpense(){
+  const label=$("#eLabel").value.trim(),amt=Number($("#eAmt").value)||0;
+  if(!label||amt<=0)return toast("اكتب الوصف والمبلغ");
+  state.expenses.push({id:uid(),label,amount:amt,date:$("#eDate").value||todayStr(),
+    bookingId:$("#eBooking").value});
+  persist();closeSheet();renderApp();toast("سُجّل المصروف ✔");
+}
+function deleteExpense(id){state.expenses=state.expenses.filter(e=>e.id!==id);
+  persist();renderApp();toast("حُذف المصروف")}
+
+/* ---------- الإعدادات والفريق والمالك ---------- */
+function vSettings(){
+  const h=state.hall,sub=subState();
+  const subLine=session.demo?"وضع تجريبي ببيانات جاهزة"
+    :sub.state==="active"?"اشتراك فعّال حتى "+dateAr(new Date(sub.until).toISOString().slice(0,10))
+    :"تجربة مجانية حتى "+dateAr(new Date(sub.until).toISOString().slice(0,10));
+  $("#view").innerHTML=`
+  <div class="card"><h3>${icon("hall")} إعدادات القاعة</h3>
+    <label>اسم القاعة</label><input id="hName" value="${esc(h.name)}">
+    <div class="two">
+      <div><label>المدينة</label><input id="hCity" value="${esc(h.city)}"></div>
+      <div><label>السعة (ضيف)</label><input id="hCap" type="number" value="${h.capacity||""}"></div>
+    </div>
+    <label>هاتف القاعة</label><input id="hPhone" dir="ltr" value="${esc(h.phone)}">
+    <div class="two">
+      <div><label>سعر الفترة الصباحية (دج)</label>
+        <input id="hBaseM" type="number" min="0" value="${h.baseMorning}"></div>
+      <div><label>سعر الفترة المسائية (دج)</label>
+        <input id="hBaseE" type="number" min="0" value="${h.baseEvening}"></div>
+    </div>
+    <button class="btn" onclick="saveHall()">حفظ الإعدادات</button></div>
+  <div class="card"><h3>${icon("users")} الفريق والصلاحيات</h3>
+    ${state.team.length?state.team.map(t=>`<div class="row"><div class="main">
+      <div class="title">${esc(t.name)} — ${esc(t.role)}</div>
+      <div class="sub">الصلاحيات: ${t.perms.map(p=>({bookings:"الحجوزات",agenda:"الأجندة",
+        finance:"المالية",services:"الخدمات"}[p]||p)).join("، ")}</div></div>
+      <button class="btn small ghost" onclick="deleteTeam('${t.id}')">حذف</button></div>`).join("")
+      :emptyState("لا أعضاء فريق بعد.")}
+    <button class="btn ghost" onclick="openTeam()">${icon("plus")} إضافة عضو فريق</button></div>
+  <div class="card"><h3>${icon("key")} الاشتراك</h3>
+    <div class="kv"><span>الحالة</span><b>${subLine}</b></div>
+    <p class="note" style="text-align:right">للاشتراك أو التجديد السنوي راسلنا،
+      ويصلك كود تفعيل تدخله هنا.</p>
+    ${session.demo?"":`<label>كود التفعيل</label>
+      <input id="redeemCode" dir="ltr" placeholder="FARHA-XXXX-XXXX">
+      <button class="btn gold" onclick="redeem()">تفعيل الكود</button>`}
+  </div>
+  ${!session.demo&&session.email===OWNER_EMAIL?`
+  <div class="card"><h3>${icon("crown")} لوحة المالك</h3>
+    <p class="note" style="text-align:right">توليد أكواد تفعيل سنوية (365 يومًا)
+      لزبائن القاعات. الكود يظهر مرة واحدة، انسخه وأرسله للزبون بعد الدفع.</p>
+    <button class="btn" onclick="ownerGenerate()">توليد كود سنوي</button>
+    <div class="code-out" id="ownerCode"></div></div>`:""}
+  <button class="btn danger" onclick="logout()">تسجيل الخروج</button>
+  <p class="note">فرحة — تسيير قاعات الحفلات · بياناتك محفوظة على جهازك
+    وتُزامَن مع حسابك عند توفر الاتصال.</p>`;
+}
+function saveHall(){
+  state.hall={name:$("#hName").value.trim()||state.hall.name,
+    city:$("#hCity").value.trim(),capacity:Number($("#hCap").value)||"",
+    phone:$("#hPhone").value.trim(),
+    baseMorning:Number($("#hBaseM").value)||0,baseEvening:Number($("#hBaseE").value)||0};
+  persist();renderApp();toast("حُفظت إعدادات القاعة ✔");
+}
+function openTeam(){
+  openSheet(`<h3>${icon("users")} عضو فريق جديد</h3>
+    <label>الاسم</label><input id="tName">
+    <label>الدور</label><input id="tRole" placeholder="مثال: مسؤول الحجوزات">
+    <label>الصلاحيات</label>
+    ${[["bookings","الحجوزات"],["agenda","الأجندة"],["finance","المالية"],["services","الخدمات"]]
+      .map(([v,l])=>`<div class="svc-pick"><input type="checkbox" class="tPerm" value="${v}">
+        <b>${l}</b></div>`).join("")}
+    <button class="btn gold" onclick="saveTeam()">حفظ العضو</button>
+    <button class="btn ghost" onclick="closeSheet()">إغلاق</button>`);
+}
+function saveTeam(){
+  const name=$("#tName").value.trim();if(!name)return toast("اكتب اسم العضو");
+  const perms=[...document.querySelectorAll(".tPerm:checked")].map(c=>c.value);
+  state.team.push({id:uid(),name,role:$("#tRole").value.trim()||"فريق",perms});
+  persist();closeSheet();renderApp();toast("أُضيف عضو الفريق ✔");
+}
+function deleteTeam(id){state.team=state.team.filter(t=>t.id!==id);
+  persist();renderApp();toast("حُذف العضو")}
+
+/* ---------- أكواد التفعيل ---------- */
+async function redeem(){
+  const code=$("#redeemCode").value.trim().toUpperCase();
+  if(!code)return toast("اكتب كود التفعيل");
+  // الخادم أولًا إن وُجدت جلسة خادم
+  if(session.sb){
+    try{const r=await sbRpc("farha_api_redeem_activation_code",{p_code:code});
+      if(r&&r.ok){state.sub.until=new Date(r.until).getTime();persist();
+        renderApp();celebrate();toast("فُعّل اشتراكك السنوي ✔");return}
+      return toast("الكود غير صحيح أو مستعمل أصلًا");
+    }catch(e){/* خادم غير متاح: جرّب المحلي */}
+  }
+  const hash=await sha256(code),rec=state.codes[hash];
+  if(!rec||rec.used)return toast("الكود غير صحيح أو مستعمل أصلًا");
+  rec.used=true;rec.usedAt=Date.now();
+  const base=Math.max(state.sub.until||0,Date.now());
+  state.sub.until=base+(rec.days||365)*864e5;
+  persist();renderApp();celebrate();toast("فُعّل اشتراكك السنوي ✔");
+}
+async function ownerGenerate(){
+  const out=$("#ownerCode");out.style.display="block";out.textContent="جارٍ التوليد…";
+  if(session.sb){
+    try{const r=await sbRpc("farha_api_generate_activation_code",{p_duration_days:365});
+      if(r&&r.ok){out.textContent=r.code;toast("وُلّد كود سنوي ✔");return}
+    }catch(e){/* يسقط للمحلي */}
+  }
+  const alpha="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let code="FARHA-";
+  const rnd=new Uint8Array(8);crypto.getRandomValues(rnd);
+  rnd.forEach((n,i)=>{code+=alpha[n%alpha.length];if(i===3)code+="-"});
+  state.codes[await sha256(code)]={days:365,used:false,createdAt:Date.now()};
+  persist();out.textContent=code;toast("وُلّد كود سنوي ✔");
+}
+
+/* ---------- شاشة انتهاء التجربة ---------- */
+function renderLocked(){
+  $("#app").innerHTML=`<div class="wrap"><div class="locked">
+    <div class="logo">${mascot()}</div><div class="brand" style="color:var(--plum)">فرحة</div>
+    <div class="card"><h3>انتهت التجربة المجانية</h3>
+      <p class="note" style="text-align:center">بيانات قاعتك وحجوزاتك محفوظة كما هي
+      ولم تُحذف. للاشتراك السنوي راسلنا، ثم أدخل كود التفعيل هنا لمتابعة العمل.</p>
+      <label>كود التفعيل</label>
+      <input id="redeemCode" dir="ltr" placeholder="FARHA-XXXX-XXXX">
+      <button class="btn gold" onclick="redeem()">تفعيل الكود</button>
+      <button class="btn ghost" onclick="logout()">تسجيل الخروج</button>
+    </div></div></div>`;
+}
+
+/* ---------- الإقلاع: عرض فوري من المحلي، فحص الخادم في الخلفية ---------- */
+(function init(){
+  try{
+    if(session){loadState();renderApp();serverCheck()}
+    else renderGate();
+  }catch(e){
+    // لا شاشة سوداء أبدًا: بوابة الدخول بديل آمن
+    try{renderGate()}catch(_){document.body.innerHTML=
+      '<div style="padding:40px;text-align:center;font-family:sans-serif">'+
+      'حدث خطأ في بدء التطبيق. أعد تحميل الصفحة، وبياناتك محفوظة.</div>'}
+  }
+})();
+</script>
+</body>
+</html>
