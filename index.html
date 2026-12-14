@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>فرحة — تسيير قاعات الحفلات</title>
 <meta name="theme-color" content="#4a1030">
+<meta name="description" content="فرحة — تسيير قاعات الحفلات: أجندة حجوزات صباح ومساء، منع الحجز المكرر، تتبع العربون والمتبقي، خدمات ومالية. تجربة مجانية 3 أيام.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فرحة">
 <style>
 :root{
   --plum:#4a1030; --plum2:#7a2050; --plum3:#a8326d;
@@ -280,6 +288,24 @@ h1,h2,h3{margin:0}
 .row:has(>.btn.small) .amt{font-size:15px}
 @media(max-width:430px){.cal{gap:4px}.day{padding-inline:2px}
   .day .slot{font-size:8.4px;letter-spacing:-.2px}}
+.searchbar{margin-top:14px}
+.alert-row{border-inline-start:5px solid var(--gold2)}
+.receipt{background:#fff;border:1.5px dashed var(--gold2);border-radius:20px;padding:20px 18px;line-height:1.9}
+.receipt h4{margin:0;color:var(--plum);font-size:21px;text-align:center}
+.receipt .rsub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px}
+.feat{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);line-height:1.7}
+.feat:last-child{border-bottom:none}
+.feat .ic-svg{width:24px;height:24px;padding:5px;border-radius:9px;color:var(--plum2);background:linear-gradient(135deg,var(--rose),#fff3cf);flex:0 0 auto;margin-top:2px}
+.sub-hero{text-align:center;padding:8px 4px 2px}
+.sub-hero .big{font-size:26px;font-weight:900;color:var(--plum);line-height:1.5}
+.trial-bar{height:12px;border-radius:99px;background:#f3e2ec;overflow:hidden;margin:12px 4px 4px}
+.trial-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--plum3))}
+.legal-links{text-align:center;margin-top:16px;font-size:13.5px;color:var(--muted);line-height:2}
+.legal-links a{color:var(--plum2);font-weight:800;text-decoration:none}
+@media print{body::before,.topbar,.nav,.fab,.banner,.toast,.sheet-bg .btn{display:none!important}
+  .sheet-bg{position:static;background:none;backdrop-filter:none}
+  .sheet{box-shadow:none;max-height:none;border-radius:0;padding:0}
+  .sheet::before{display:none}.wrap{display:none}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
     transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -303,10 +329,14 @@ h1,h2,h3{margin:0}
 const SB_URL="https://levgwmdftvpckcqpewgl.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxldmd3bWRmdHZwY2tjcXBld2dsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNjYzODcsImV4cCI6MjExMTY0MjM4N30.1EHvYaprZtDj5OQZ5IQPfZ_4ngI95HMttJdGzlCMBrk";
 const OWNER_EMAIL="adnanea207@gmail.com";
+const PAGE_URL="https://www.facebook.com/people/TendanceDz-Pro/100063675161470/";
+const APP_URL="https://kotayebati.github.io/farha-saas/";
+const APK_URL="https://kotayebati.github.io/farha-saas/farha.apk";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const fmt=n=>Math.round(Number(n)||0).toLocaleString("fr-FR").replace(/,/g," ")+" دج";
+const fmt=n=>Math.round(Number(n)||0).toLocaleString("fr-FR").replace(/,/g," ")+" "+
+  ((typeof state!=="undefined"&&state&&state.hall&&state.hall.currency)||"دج");
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const MONTHS=["جانفي","فيفري","مارس","أفريل","ماي","جوان","جويلية","أوت","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DOW=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
@@ -332,7 +362,15 @@ const ICON_PATHS={
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M17.5 15.2A5.5 5.5 0 0 1 21 20"/>',
   key:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/>',
   crown:'<path d="m3 8 4.5 3L12 5l4.5 6L21 8l-1.7 10H4.7Z"/><path d="M5 21h14"/>',
-  party:'<path d="m4 20 4.5-11L20 4l-5 11.5Z"/><path d="M8.5 9 15 15.5"/><path d="M17 2v2M21 6h-2M20.5 11 19 9.5"/>'
+  party:'<path d="m4 20 4.5-11L20 4l-5 11.5Z"/><path d="M8.5 9 15 15.5"/><path d="M17 2v2M21 6h-2M20.5 11 19 9.5"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>',
+  share:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.7 6.6-4.2M8.7 13.3l6.6 4.2"/>',
+  print:'<path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v8H7Z"/>',
+  backup:'<path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  shield:'<path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10.5 4-2.1 7-5.7 7-10.5v-5Z"/><path d="m9 11.5 2.2 2.2L15.5 9.5"/>',
+  download:'<path d="M12 3v11M7.5 10 12 14.5 16.5 10"/><path d="M4 19h16"/>'
 };
 function icon(name,cls){
   return `<svg class="ic-svg ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -412,9 +450,40 @@ function saveSession(s){if(s)localStorage.setItem(LS_SESSION,JSON.stringify(s));
   else localStorage.removeItem(LS_SESSION)}
 
 function blankState(hallName){
-  return {hall:{name:hallName||"قاعتي",city:"",capacity:"",phone:"",baseMorning:80000,baseEvening:120000},
-    team:[],services:[],bookings:[],expenses:[],codes:{},
-    sub:{trialStart:Date.now(),until:null},seq:0};
+  return {hall:{name:hallName||"قاعتي",city:"",capacity:"",phone:"",currency:"دج",
+      baseMorning:80000,baseEvening:120000},
+    team:[],services:[],bookings:[],expenses:[],codes:{},audit:[],
+    sub:{trialStart:Date.now(),until:null},seq:0,updatedAt:Date.now()};
+}
+function normalizeState(){
+  if(!state||typeof state!=="object")state=blankState(session&&session.hallName);
+  state.hall=Object.assign({name:"قاعتي",city:"",capacity:"",phone:"",currency:"دج",
+    baseMorning:80000,baseEvening:120000},state.hall||{});
+  ["team","services","bookings","expenses","audit"].forEach(k=>{
+    if(!Array.isArray(state[k]))state[k]=[]});
+  if(!state.codes||typeof state.codes!=="object")state.codes={};
+  state.sub=Object.assign({trialStart:Date.now(),until:null},state.sub||{});
+  state.bookings.forEach(b=>{b.services=b.services||[];b.payments=b.payments||[];
+    b.status=b.status||"confirmed"});
+  return state;
+}
+function actorName(){
+  if(!session)return"";
+  if(session.demo)return"الوضع التجريبي";
+  const t=session.actorId&&state?state.team.find(x=>x.id===session.actorId):null;
+  return t?t.name+" ("+t.role+")":"صاحب القاعة";
+}
+function isOwnerActor(){return !session||!session.actorId}
+function can(perm){
+  if(isOwnerActor())return true;
+  const t=state.team.find(x=>x.id===session.actorId);
+  return !!(t&&t.perms&&t.perms.includes(perm));
+}
+function logOp(action){
+  if(!state)return;
+  state.audit=state.audit||[];
+  state.audit.unshift({id:uid(),at:Date.now(),actor:actorName(),action});
+  state.audit=state.audit.slice(0,200);
 }
 function demoState(){
   const s=blankState("قاعة الياسمين");
@@ -456,27 +525,50 @@ function demoState(){
 /* ---------- حسابات محلية + خادم في الخلفية ---------- */
 let session=loadSession();           // {email, demo, sb:{access_token,refresh_token,user}|null}
 let state=null;                      // حالة القاعة الحالية
-let view="dash", calCursor=null, bkFilter="upcoming";
+let view="dash", calCursor=null, bkFilter="upcoming", bkQuery="", bkPeriod="all";
 let serverNote="";                   // ملاحظة اتصال ضعيف/مزامنة
 
 function stateKey(){return session.demo?"farha_state_demo":"farha_state_"+session.email}
-function persist(){if(state)localStorage.setItem(stateKey(),JSON.stringify(state));
+function persist(){if(state){state.updatedAt=Date.now();
+    localStorage.setItem(stateKey(),JSON.stringify(state))}
   queueServerSave()}
 function loadState(){
   try{const raw=localStorage.getItem(stateKey());
-    if(raw){state=JSON.parse(raw);return}}catch(e){}
+    if(raw){state=JSON.parse(raw);normalizeState();return}}catch(e){}
   state=session.demo?demoState():blankState(session.hallName);
-  persist();
+  normalizeState();persist();
 }
 
 /* خادم Supabase: مهلة 8 ثوانٍ، فشل صامت يحفظ الجلسة والبيانات */
-async function sbFetch(path,opts){
+async function sbFetch(path,opts,retried){
   opts=opts||{};const h={"apikey":SB_KEY,"Content-Type":"application/json"};
   if(session&&session.sb&&session.sb.access_token)
     h["Authorization"]="Bearer "+session.sb.access_token;
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
-  try{return await fetch(SB_URL+path,{method:opts.method||"GET",headers:h,
+  let r;
+  try{r=await fetch(SB_URL+path,{method:opts.method||"GET",headers:h,
     body:opts.body,signal:ctl.signal})}finally{clearTimeout(t)}
+  if(r.status===401&&!retried&&session&&session.sb&&session.sb.refresh_token
+     &&path.indexOf("/auth/v1/")!==0){
+    if(await refreshSbSession())return sbFetch(path,opts,true);
+  }
+  return r;
+}
+async function refreshSbSession(){
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{
+      method:"POST",signal:ctl.signal,
+      headers:{"apikey":SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:session.sb.refresh_token})});
+    clearTimeout(t);
+    if(!r.ok)return false;
+    const d=await r.json();
+    if(!d.access_token)return false;
+    session.sb={access_token:d.access_token,refresh_token:d.refresh_token||session.sb.refresh_token,
+      user:d.user||session.sb.user};
+    saveSession(session);return true;
+  }catch(e){return false}
 }
 async function sbRpc(name,args){
   const r=await sbFetch("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args||{})});
@@ -497,9 +589,18 @@ async function serverCheck(){
   if(!session||session.demo||!session.sb)return;
   try{
     const st=await sbRpc("farha_api_my_status",{});
-    if(st&&st.state==="active"&&st.until){
-      state.sub.until=new Date(st.until).getTime();persistLocalOnly()}
+    if(st&&st.state==="locked"&&!(state.sub.until>Date.now())){
+      // الخادم يعيد until فارغة عند الانتهاء: أغلق التجربة محليًا أيضًا
+      state.sub.trialStart=Date.now()-4*864e5;persistLocalOnly();
+    }else if(st&&st.until){
+      const until=new Date(st.until).getTime();
+      if(st.state==="active")state.sub.until=until;
+      else if(st.state==="trial")state.sub.trialStart=until-3*864e5;
+      persistLocalOnly();
+    }
+    await syncFromServer();
     if(serverNote){serverNote="";renderBanner()}
+    renderApp();
   }catch(e){
     serverNote="الاتصال بالخادم ضعيف الآن. حسابك وبياناتك محفوظة على هذا الجهاز، "+
       "وتتم المزامنة تلقائيًا عند عودة الاتصال.";
@@ -507,6 +608,29 @@ async function serverCheck(){
   }
 }
 function persistLocalOnly(){if(state)localStorage.setItem(stateKey(),JSON.stringify(state))}
+async function syncFromServer(){
+  // استعادة حالة القاعة من الخادم عند الدخول من جهاز آخر أو بعد مسح المتصفح.
+  // الأحدث يفوز: لا نكتب فوق تعديلات محلية أحدث لم تُزامَن بعد.
+  try{
+    const r=await sbRpc("farha_api_load_state",{});
+    const data=r&&r.data;
+    if(data&&typeof data==="object"&&Object.keys(data).length){
+      const serverAt=Number(data.updatedAt)||0, localAt=Number(state.updatedAt)||0;
+      const localEmpty=!state.bookings.length&&!state.services.length&&!state.expenses.length;
+      if(localEmpty||serverAt>localAt){
+        const keepSub=state.sub;
+        state=data;normalizeState();
+        if(keepSub&&keepSub.until&&(!state.sub.until||keepSub.until>state.sub.until))
+          state.sub.until=keepSub.until;
+        // بداية التجربة الأقدم هي المعتمدة حتى لا تعود تجربة منتهية بالمزامنة
+        if(keepSub&&keepSub.trialStart&&
+           (!state.sub.trialStart||keepSub.trialStart<state.sub.trialStart))
+          state.sub.trialStart=keepSub.trialStart;
+        persistLocalOnly();
+      }else queueServerSave();
+    }else queueServerSave();
+  }catch(e){/* الحالة المحلية تبقى هي المعتمدة حتى عودة الاتصال */}
+}
 
 /* ---------- حسابات الحجز والمالية ---------- */
 const svcById=id=>state.services.find(s=>s.id===id);
@@ -531,6 +655,12 @@ function subState(){
   return{state:"locked"};
 }
 const periodAr=p=>p==="morning"?"صباحًا":"مساءً";
+function trialDaysLeft(sub){
+  if(!sub||!sub.until)return 0;
+  return Math.max(0,Math.ceil((sub.until-Date.now())/864e5));
+}
+function dateOf(ts){const d=new Date(ts);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 
 /* ---------- بوابة الدخول ---------- */
 let gateMode="home"; // home | login | signup
@@ -539,8 +669,12 @@ function renderGate(err){
     home:`<button class="btn gold" onclick="enterDemo()">${icon("eye")} جرّب الوضع التجريبي</button>
       <button class="btn" onclick="gateMode='signup';renderGate()">${icon("hall")} إنشاء حساب قاعتي</button>
       <button class="btn ghost" onclick="gateMode='login';renderGate()">${icon("key")} عندي حساب، تسجيل الدخول</button>
+      <a class="btn gold" style="text-decoration:none" href="${APK_URL}" download>${icon("download")} رابط مباشر لتثبيت تطبيق أندرويد</a>
+      <button class="btn ghost" onclick="installApp()">${icon("download")} تثبيت التطبيق على الشاشة الرئيسية</button>
       <p class="note">أجندة حجوزات صباح/مساء، منع الحجز المكرر، تتبع العربون
-      والمتبقي، خدمات ومالية قاعتك في مكان واحد. تجربة 3 أيام، وللاشتراك راسلنا.</p>`,
+      والمتبقي، خدمات ومالية قاعتك في مكان واحد.<br>
+      <b>تجربة مجانية 3 أيام</b> تبدأ تلقائيًا عند إنشاء حساب قاعتك،
+      دون دفع ودون كود. وللاشتراك بعدها راسلنا.</p>`,
     login:`<label>البريد الإلكتروني</label><input id="gEmail" type="email" dir="ltr" autocomplete="email">
       <label>كلمة السر</label><input id="gPass" type="password" dir="ltr" autocomplete="current-password">
       <button class="btn" onclick="doLogin()">تسجيل الدخول</button>
@@ -557,6 +691,8 @@ function renderGate(err){
     <div class="tagline">تسيير قاعات الحفلات: حجوزات، خدمات، ومالية بلا دفتر وبلا نسيان</div>
     <div class="gate-card">${forms[gateMode]}
       <div class="err" id="gErr" ${err?'style="display:block"':''}>${esc(err||"")}</div>
+      <div class="legal-links"><a href="privacy.html">سياسة الخصوصية</a> ·
+      <a href="terms.html">شروط الاستعمال</a></div>
     </div></div>`;
 }
 function enterDemo(){session={demo:true,email:"demo"};saveSession(session);
@@ -598,20 +734,32 @@ async function sbAuth(kind,email,pass,returnSession){
     const d=await r.json();
     const sb=d.access_token?{access_token:d.access_token,refresh_token:d.refresh_token,user:d.user}:null;
     if(sb&&session&&!returnSession){session.sb=sb;saveSession(session);serverCheck();queueServerSave()}
+    if(!sb&&session&&!session.demo&&session.email===email){
+      serverNote="حسابك يعمل على هذا الجهاز، ولم يتصل بالخادم بعد. "+
+        "عند توفر الاتصال سجّل الخروج ثم الدخول لتفعيل المزامنة وأكواد الاشتراك.";
+      renderBanner();
+    }
     return sb;
-  }catch(e){return null}
+  }catch(e){
+    if(session&&!session.demo&&session.email===email){
+      serverNote="الاتصال بالخادم ضعيف الآن. حسابك وبياناتك محفوظة على هذا الجهاز، "+
+        "وسجّل الخروج ثم الدخول عند عودة الاتصال لتفعيل المزامنة.";
+      renderBanner();
+    }
+    return null}
 }
-function logout(){session=null;state=null;saveSession(null);gateMode="home";renderGate()}
+function logout(){session=null;state=null;saveSession(null);gateMode="home";view="dash";renderGate()}
 
 /* ---------- هيكل التطبيق ---------- */
 const NAV=[["dash","hall","اللوحة"],["agenda","calendar","الأجندة"],["bookings","booking","الحجوزات"],
-  ["services","sparkles","الخدمات"],["finance","wallet","المالية"],["settings","settings","الإعدادات"]];
+  ["services","sparkles","الخدمات"],["finance","wallet","المالية"],
+  ["subscription","crown","الاشتراك"],["settings","settings","الإعدادات"]];
 function renderApp(){
   const sub=subState();
   if(sub.state==="locked")return renderLocked();
   const chip=session.demo?'<span class="chip demo">'+icon("eye")+' وضع تجريبي</span>'
-    :sub.state==="trial"?'<span class="chip">تجربة: '+Math.max(1,Math.ceil((sub.until-Date.now())/864e5))+' يوم</span>'
-    :'<span class="chip">'+icon("check")+' اشتراك فعّال</span>';
+    :sub.state==="trial"?'<span class="chip" onclick="view=\'subscription\';renderApp()" style="cursor:pointer">تجربة مجانية: بقي '+trialDaysLeft(sub)+' يوم</span>'
+    :'<span class="chip" onclick="view=\'subscription\';renderApp()" style="cursor:pointer">'+icon("check")+' مشترك</span>';
   $("#app").innerHTML=`
   <div class="topbar"><div class="brand-lockup">${mascot("brand-mascot")}<div>
     <div class="t">فرحة</div>
@@ -624,8 +772,18 @@ function renderApp(){
     `<button class="${view===v?"on":""}" onclick="view='${v}';renderApp()">
      <span class="ic">${icon(ic)}</span>${l}</button>`).join("")}</nav>`;
   renderBanner();
+  if(view==="finance"&&!can("finance")){
+    $("#view").innerHTML='<div class="card">'+emptyState(
+      "المالية لصاحب القاعة أو من منحه صلاحيتها فقط.<br>اطلب الصلاحية من صاحب القاعة.")+"</div>";
+    return;
+  }
+  if(view==="bookings"&&!can("bookings")&&!can("agenda")){
+    $("#view").innerHTML='<div class="card">'+emptyState(
+      "ليست لديك صلاحية الحجوزات.<br>اطلبها من صاحب القاعة.")+"</div>";
+    return;
+  }
   ({dash:vDash,agenda:vAgenda,bookings:vBookings,services:vServices,
-    finance:vFinance,settings:vSettings}[view])();
+    finance:vFinance,subscription:vSubscription,settings:vSettings}[view])();
 }
 function renderBanner(){
   const b=$("#banner");if(!b)return;
@@ -653,6 +811,12 @@ function vDash(){
   const upcoming=activeBookings().filter(b=>b.date>=todayStr())
     .sort((a,b)=>a.date.localeCompare(b.date)||a.period.localeCompare(b.period)).slice(0,5);
   const recent=[...state.bookings].sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
+  const sub=subState();
+  const in7=new Date();in7.setDate(in7.getDate()+7);
+  const in7Str=in7.getFullYear()+"-"+String(in7.getMonth()+1).padStart(2,"0")+"-"+String(in7.getDate()).padStart(2,"0");
+  const soon=activeBookings().filter(b=>b.date>=todayStr()&&b.date<=in7Str)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  const unpaidSoon=soon.filter(b=>bookingLeft(b)>0);
   $("#view").innerHTML=`
   <section class="hero-card">${mascot("hero-mascot")}
     <div class="hero-copy"><span class="hero-kicker">${icon("sparkles")} ${esc(state.hall.name)}</span>
@@ -670,6 +834,27 @@ function vDash(){
       <div class="n" style="font-size:20px" data-count="${receivable}" data-money="1">${fmt(receivable)}</div>
       <div class="l">متبقٍّ عند الزبائن القادمين</div></div>
   </div>
+  ${sub.state==="trial"?`<div class="card alert-row"><h3>${icon("clock")} تجربتك المجانية</h3>
+    <div class="kv"><span>بقي من التجربة</span><b>${trialDaysLeft(sub)} يوم</b></div>
+    <div class="trial-bar"><i style="width:${Math.max(4,Math.min(100,trialDaysLeft(sub)/3*100))}%"></i></div>
+    <p class="note" style="text-align:right">تنتهي التجربة في ${dateAr(dateOf(sub.until))}،
+    وبياناتك تبقى محفوظة بعدها. للاشتراك السنوي افتح صفحة الاشتراك.</p>
+    <button class="btn gold" onclick="view='subscription';renderApp()">${icon("crown")} صفحة الاشتراك</button></div>`:""}
+  <div class="card"><h3>${icon("download")} تثبيت فرحة على هاتفك</h3>
+    <p class="note" style="text-align:right">ثبّت التطبيق على هاتفك ليفتح بسرعة من الشاشة الرئيسية.</p>
+    <a class="btn gold" style="text-decoration:none" href="${APK_URL}" download>${icon("download")} رابط مباشر لتثبيت تطبيق أندرويد</a>
+    <button class="btn ghost" onclick="installApp()">${icon("download")} تثبيت التطبيق على الشاشة الرئيسية</button></div>
+  ${soon.length?`<div class="card"><h3>${icon("bell")} تنبيهات الأيام السبعة القادمة</h3>
+    ${soon.map(b=>{const days=Math.round((new Date(b.date)-new Date(todayStr()))/864e5);
+      const left=bookingLeft(b);
+      return `<div class="row alert-row" onclick="openBooking('${b.id}')" style="cursor:pointer">
+      <div class="main"><div class="title">${esc(b.client)} — ${esc(b.occasion)}</div>
+      <div class="sub">${days===0?"اليوم":days===1?"غدًا":"بعد "+days+" أيام"} · ${dateAr(b.date)} ${periodAr(b.period)}
+      ${left>0?" · <b>بقي "+fmt(left)+"</b>":" · مُسدَّد"}</div></div>
+      ${left>0?'<span class="pill warn">'+icon("alert")+" متبقٍّ</span>"
+               :'<span class="pill ok">'+icon("check")+" جاهز</span>"}</div>`}).join("")}
+    ${unpaidSoon.length?`<p class="note" style="text-align:right">مجموع المتبقي على مناسبات هذا الأسبوع:
+      <b>${fmt(unpaidSoon.reduce((a,b)=>a+bookingLeft(b),0))}</b></p>`:""}</div>`:""}
   <div class="card"><h3>${icon("party")} أقرب المناسبات</h3>
     ${upcoming.length?upcoming.map(b=>bookingRow(b)).join("")
       :emptyState("لا حجوزات قادمة بعد.<br>اضغط + لإضافة أول حجز.")}</div>
@@ -729,13 +914,47 @@ function vBookings(){
   if(bkFilter==="upcoming")list=list.filter(b=>b.date>=todayStr()&&b.status!=="cancelled");
   if(bkFilter==="past")list=list.filter(b=>b.date<todayStr()&&b.status!=="cancelled").reverse();
   if(bkFilter==="unpaid")list=list.filter(b=>b.status!=="cancelled"&&bookingLeft(b)>0);
+  if(bkPeriod!=="all")list=list.filter(b=>b.period===bkPeriod);
+  const q=bkQuery.trim();
+  if(q)list=list.filter(b=>(b.client+" "+(b.phone||"")+" "+b.occasion+" "+b.date).includes(q));
+  const clients={};
+  state.bookings.filter(b=>b.status!=="cancelled").forEach(b=>{
+    const k=b.client+"|"+(b.phone||"");
+    clients[k]=clients[k]||{name:b.client,phone:b.phone||"",count:0,left:0,last:""};
+    clients[k].count++;clients[k].left+=Math.max(0,bookingLeft(b));
+    if(b.date>clients[k].last)clients[k].last=b.date;
+  });
+  const clientList=Object.values(clients)
+    .filter(c=>!q||(c.name+" "+c.phone).includes(q))
+    .sort((a,b)=>b.last.localeCompare(a.last));
   $("#view").innerHTML=`
-  <div class="seg">${[["upcoming","القادمة"],["unpaid","غير مُسدَّدة"],["past","الماضية"],["all","الكل"]]
+  <div class="searchbar"><input id="bkSearch" placeholder="ابحث باسم الزبون أو هاتفه أو المناسبة…"
+    value="${esc(bkQuery)}" oninput="bkQuery=this.value;renderBookingsList()"></div>
+  <div class="seg" style="margin-top:12px">${[["upcoming","القادمة"],["unpaid","غير مُسدَّدة"],["past","الماضية"],["clients","الزبائن"],["all","الكل"]]
     .map(([f,l])=>`<button class="${bkFilter===f?"on":""}"
       onclick="bkFilter='${f}';renderApp()">${l}</button>`).join("")}</div>
-  <div class="card"><h3>${icon("booking")} الحجوزات (${list.length})</h3>
-    ${list.length?list.map(b=>bookingRow(b)).join("")
-      :emptyState("لا حجوزات هنا بعد.")}</div>`;
+  <div class="seg" style="margin-top:8px">${[["all","كل الفترات"],["morning","صباحًا"],["evening","مساءً"]]
+    .map(([f,l])=>`<button class="${bkPeriod===f?"on":""}"
+      onclick="bkPeriod='${f}';renderApp()">${l}</button>`).join("")}</div>
+  <div id="bkList">${bkFilter==="clients"
+    ?`<div class="card"><h3>${icon("users")} الزبائن (${clientList.length})</h3>
+      ${clientList.length?clientList.map(c=>`<div class="row" style="cursor:pointer"
+        onclick="bkQuery='${esc(c.name).replace(/'/g,"")}';bkFilter='all';renderApp()">
+        <div class="main"><div class="title">${esc(c.name)}</div>
+        <div class="sub">${c.phone?esc(c.phone)+" · ":""}${c.count} حجز · آخرها ${dateAr(c.last)}</div></div>
+        ${c.left>0?'<span class="pill warn">بقي '+fmt(c.left)+"</span>"
+                  :'<span class="pill ok">'+icon("check")+" مُسدَّد</span>"}</div>`).join("")
+        :emptyState("لا زبائن مطابقين للبحث.")}</div>`
+    :`<div class="card"><h3>${icon("booking")} الحجوزات (${list.length})</h3>
+      ${list.length?list.map(b=>bookingRow(b)).join("")
+        :emptyState(q?"لا نتائج مطابقة للبحث.":"لا حجوزات هنا بعد.")}</div>`}</div>`;
+}
+function renderBookingsList(){
+  const keep=document.activeElement&&document.activeElement.id==="bkSearch";
+  const pos=keep?document.activeElement.selectionStart:null;
+  vBookings();
+  if(keep){const el=$("#bkSearch");el.focus();
+    try{el.setSelectionRange(pos,pos)}catch(e){}}
 }
 let sheetBooking=null; // نسخة عمل داخل النافذة
 function openSheet(html){$("#sheet").innerHTML=html;$("#sheetBg").classList.add("show")}
@@ -805,7 +1024,11 @@ function renderBookingSheet(err){
   <button class="btn gold" onclick="saveBooking()">${isNew?"حفظ الحجز":"حفظ التعديلات"}</button>
   ${!isNew?`<div class="two" style="margin-top:4px">
     <button class="btn ghost" onclick="openPayment('${b.id}')">${icon("wallet")} تسجيل دفعة</button>
+    <button class="btn ghost" onclick="openReceipt('${b.id}')">${icon("receipt")} وصل وملخص</button></div>
+    <div class="two" style="margin-top:4px">
+    <button class="btn ghost" onclick="shareBooking('${b.id}')">${icon("share")} مشاركة الملخص</button>
     <button class="btn danger" onclick="cancelBooking('${b.id}')">إلغاء الحجز</button></div>
+    ${isOwnerActor()?`<button class="btn danger" onclick="deleteBooking('${b.id}')">${icon("trash")} حذف الحجز نهائيًا</button>`:""}
     ${(b.payments||[]).length?`<div class="card" style="box-shadow:none"><h3>الدفعات المسجلة</h3>
       ${b.payments.map(p=>`<div class="kv"><span>${esc(p.label||"دفعة")} · ${dateAr(p.date)}</span>
         <b>${fmt(p.amount)}</b></div>`).join("")}</div>`:""}`:""}
@@ -847,12 +1070,75 @@ function saveBooking(){
   if(b.id){const i=state.bookings.findIndex(x=>x.id===b.id);
     state.bookings[i]={...b,status:"confirmed"}}
   else{b.id=uid();b.createdAt=Date.now();b.status="confirmed";state.bookings.push(b)}
+  logOp((b.createdAt&&Date.now()-b.createdAt<5000?"إضافة":"تعديل")+" حجز "+b.client+" يوم "+b.date);
   persist();closeSheet();renderApp();celebrate();toast("حُفظ الحجز ✔");
 }
 function cancelBooking(id){
   const b=state.bookings.find(x=>x.id===id);if(!b)return;
   if(!confirm("إلغاء حجز «"+b.client+"»؟ تبقى دفعاته في السجل ولا تعود الفترة محجوزة."))return;
-  b.status="cancelled";persist();closeSheet();renderApp();toast("أُلغي الحجز");
+  b.status="cancelled";logOp("إلغاء حجز "+b.client+" يوم "+b.date);
+  persist();closeSheet();renderApp();toast("أُلغي الحجز");
+}
+function deleteBooking(id){
+  if(!isOwnerActor())return toast("الحذف لصاحب القاعة فقط");
+  const b=state.bookings.find(x=>x.id===id);if(!b)return;
+  if(!confirm("حذف حجز «"+b.client+"» نهائيًا؟ لا يمكن التراجع. للإلغاء مع بقاء السجل استعمل إلغاء الحجز."))return;
+  state.bookings=state.bookings.filter(x=>x.id!==id);
+  logOp("حذف حجز "+b.client+" يوم "+b.date);
+  persist();closeSheet();renderApp();toast("حُذف الحجز");
+}
+function bookingSummaryText(b){
+  const lines=[state.hall.name+" — ملخص حجز",
+    "الزبون: "+b.client,"المناسبة: "+b.occasion,
+    "التاريخ: "+dateAr(b.date)+" "+periodAr(b.period),
+    "الضيوف: "+(b.guests||0)+" · الطاولات: "+(b.tables||0),
+    "سعر القاعة: "+fmt(b.base)];
+  (b.services||[]).forEach(l=>{const sv=svcById(l.sid);
+    if(sv)lines.push("خدمة "+sv.name+" × "+l.qty+": "+fmt(svcLineTotal(b,l)))});
+  lines.push("المجموع: "+fmt(bookingTotal(b)),
+    "المقبوض (عربون ودفعات): "+fmt(bookingPaid(b)),
+    "المتبقي: "+fmt(Math.max(0,bookingLeft(b))));
+  if(state.hall.phone)lines.push("هاتف القاعة: "+state.hall.phone);
+  return lines.join("\n");
+}
+async function shareText(title,text){
+  try{
+    if(navigator.share){await navigator.share({title,text});return}
+    throw 0;
+  }catch(e){
+    try{await navigator.clipboard.writeText(text);toast("نُسخ النص، الصقه حيث تريد ✔")}
+    catch(_){toast("تعذرت المشاركة على هذا الجهاز")}
+  }
+}
+function shareBooking(id){
+  const b=state.bookings.find(x=>x.id===id);if(!b)return;
+  shareText("ملخص حجز — "+state.hall.name,bookingSummaryText(b));
+}
+function openReceipt(id){
+  const b=state.bookings.find(x=>x.id===id);if(!b)return;
+  const svcRows=(b.services||[]).map(l=>{const sv=svcById(l.sid);
+    return sv?`<div class="kv"><span>${esc(sv.name)} × ${l.qty}</span><b>${fmt(svcLineTotal(b,l))}</b></div>`:""}).join("");
+  openSheet(`<h3>${icon("receipt")} وصل عربون وملخص حجز</h3>
+  <div class="receipt" id="receiptBox">
+    <h4>${esc(state.hall.name)}</h4>
+    <div class="rsub">${esc(state.hall.city||"")}${state.hall.phone?" · "+esc(state.hall.phone):""}</div>
+    <div class="kv"><span>الزبون</span><b>${esc(b.client)}</b></div>
+    ${b.phone?`<div class="kv"><span>هاتف الزبون</span><b dir="ltr">${esc(b.phone)}</b></div>`:""}
+    <div class="kv"><span>المناسبة</span><b>${esc(b.occasion)}</b></div>
+    <div class="kv"><span>التاريخ والفترة</span><b>${dateAr(b.date)} ${periodAr(b.period)}</b></div>
+    <div class="kv"><span>الضيوف / الطاولات</span><b>${b.guests||0} / ${b.tables||0}</b></div>
+    <div class="kv"><span>سعر القاعة</span><b>${fmt(b.base)}</b></div>
+    ${svcRows}
+    <div class="kv"><span>المجموع</span><b>${fmt(bookingTotal(b))}</b></div>
+    <div class="kv"><span>العربون المقبوض</span><b>${fmt(b.deposit)}</b></div>
+    ${(b.payments||[]).map(p=>`<div class="kv"><span>${esc(p.label||"دفعة")} · ${dateAr(p.date)}</span><b>${fmt(p.amount)}</b></div>`).join("")}
+    <div class="kv"><span>مجموع المقبوض</span><b>${fmt(bookingPaid(b))}</b></div>
+    <div class="kv"><span>المتبقي</span><b>${fmt(Math.max(0,bookingLeft(b)))}</b></div>
+    <div class="rsub" style="margin-top:10px">حُرّر في ${dateAr(todayStr())} · شكرًا لثقتكم</div>
+  </div>
+  <button class="btn gold" onclick="window.print()">${icon("print")} طباعة / حفظ PDF</button>
+  <button class="btn ghost" onclick="shareBooking('${b.id}')">${icon("share")} مشاركة الملخص للزبون</button>
+  <button class="btn ghost" onclick="openBooking('${b.id}')">رجوع للحجز</button>`);
 }
 function openPayment(id){
   const b=state.bookings.find(x=>x.id===id);if(!b)return;
@@ -869,6 +1155,7 @@ function savePayment(id){
   const b=state.bookings.find(x=>x.id===id);
   b.payments=b.payments||[];
   b.payments.push({amount:amt,label:$("#pLabel").value.trim()||"دفعة",date:todayStr()});
+  logOp("تسجيل دفعة "+fmt(amt)+" من "+b.client);
   persist();renderApp();openBooking(id);toast("سُجّلت الدفعة ✔");
 }
 
@@ -909,9 +1196,11 @@ function saveService(id){
   const data={name,type:$("#sType").value,price,provider:$("#sProvider").value.trim()};
   if(id)Object.assign(state.services.find(x=>x.id===id),data);
   else state.services.push({id:uid(),...data});
+  logOp((id?"تعديل":"إضافة")+" خدمة "+name);
   persist();closeSheet();renderApp();toast("حُفظت الخدمة ✔");
 }
 function deleteService(id){
+  if(!isOwnerActor())return toast("الحذف لصاحب القاعة فقط");
   if(!confirm("حذف هذه الخدمة؟ الحجوزات القديمة تبقى كما هي في السجل."))return;
   state.services=state.services.filter(x=>x.id!==id);
   persist();closeSheet();renderApp();toast("حُذفت الخدمة");
@@ -973,17 +1262,23 @@ function saveExpense(){
   if(!label||amt<=0)return toast("اكتب الوصف والمبلغ");
   state.expenses.push({id:uid(),label,amount:amt,date:$("#eDate").value||todayStr(),
     bookingId:$("#eBooking").value});
+  logOp("تسجيل مصروف "+label+" "+fmt(amt));
   persist();closeSheet();renderApp();toast("سُجّل المصروف ✔");
 }
-function deleteExpense(id){state.expenses=state.expenses.filter(e=>e.id!==id);
+function deleteExpense(id){
+  if(!isOwnerActor())return toast("الحذف لصاحب القاعة فقط");
+  const e=state.expenses.find(x=>x.id===id);
+  if(!confirm("حذف هذا المصروف؟"))return;
+  state.expenses=state.expenses.filter(x=>x.id!==id);
+  logOp("حذف مصروف "+(e?e.label:""));
   persist();renderApp();toast("حُذف المصروف")}
 
 /* ---------- الإعدادات والفريق والمالك ---------- */
 function vSettings(){
   const h=state.hall,sub=subState();
   const subLine=session.demo?"وضع تجريبي ببيانات جاهزة"
-    :sub.state==="active"?"اشتراك فعّال حتى "+dateAr(new Date(sub.until).toISOString().slice(0,10))
-    :"تجربة مجانية حتى "+dateAr(new Date(sub.until).toISOString().slice(0,10));
+    :sub.state==="active"?"اشتراك سنوي فعّال حتى "+dateAr(dateOf(sub.until))
+    :"تجربة مجانية، بقي "+trialDaysLeft(sub)+" يوم، حتى "+dateAr(dateOf(sub.until));
   $("#view").innerHTML=`
   <div class="card"><h3>${icon("hall")} إعدادات القاعة</h3>
     <label>اسم القاعة</label><input id="hName" value="${esc(h.name)}">
@@ -991,7 +1286,11 @@ function vSettings(){
       <div><label>المدينة</label><input id="hCity" value="${esc(h.city)}"></div>
       <div><label>السعة (ضيف)</label><input id="hCap" type="number" value="${h.capacity||""}"></div>
     </div>
-    <label>هاتف القاعة</label><input id="hPhone" dir="ltr" value="${esc(h.phone)}">
+    <label>هاتف القاعة (يظهر في وصل الزبون فقط إن أدخلته)</label>
+    <input id="hPhone" dir="ltr" value="${esc(h.phone)}">
+    <label>العملة</label><select id="hCurrency">
+      ${["دج","€","$","د.م","د.ت","ج.م"].map(c=>
+        `<option ${h.currency===c?"selected":""}>${c}</option>`).join("")}</select>
     <div class="two">
       <div><label>سعر الفترة الصباحية (دج)</label>
         <input id="hBaseM" type="number" min="0" value="${h.baseMorning}"></div>
@@ -1004,32 +1303,51 @@ function vSettings(){
       <div class="title">${esc(t.name)} — ${esc(t.role)}</div>
       <div class="sub">الصلاحيات: ${t.perms.map(p=>({bookings:"الحجوزات",agenda:"الأجندة",
         finance:"المالية",services:"الخدمات"}[p]||p)).join("، ")}</div></div>
-      <button class="btn small ghost" onclick="deleteTeam('${t.id}')">حذف</button></div>`).join("")
+      ${session.actorId===t.id?'<span class="pill ok">متصل الآن</span>'
+        :`<button class="btn small ghost" onclick="enterAsTeam('${t.id}')">دخول كعضو</button>`}
+      ${isOwnerActor()?`<button class="btn small ghost" onclick="deleteTeam('${t.id}')">حذف</button>`:""}</div>`).join("")
       :emptyState("لا أعضاء فريق بعد.")}
+    ${session.actorId?`<button class="btn" onclick="enterAsTeam(null)">${icon("crown")} العودة كصاحب القاعة</button>`:""}
+    <p class="note" style="text-align:right">الدخول كعضو يطبّق صلاحياته على هذا الجهاز:
+    المالية والحذف لصاحب القاعة أو من منحه الصلاحية.</p>
     <button class="btn ghost" onclick="openTeam()">${icon("plus")} إضافة عضو فريق</button></div>
-  <div class="card"><h3>${icon("key")} الاشتراك</h3>
+  <div class="card"><h3>${icon("crown")} الاشتراك والتجربة المجانية</h3>
     <div class="kv"><span>الحالة</span><b>${subLine}</b></div>
-    <p class="note" style="text-align:right">للاشتراك أو التجديد السنوي راسلنا،
-      ويصلك كود تفعيل تدخله هنا.</p>
-    ${session.demo?"":`<label>كود التفعيل</label>
-      <input id="redeemCode" dir="ltr" placeholder="FARHA-XXXX-XXXX">
-      <button class="btn gold" onclick="redeem()">تفعيل الكود</button>`}
-  </div>
+    <button class="btn gold" onclick="view='subscription';renderApp()">
+      ${icon("crown")} فتح صفحة الاشتراك</button></div>
   ${!session.demo&&session.email===OWNER_EMAIL?`
   <div class="card"><h3>${icon("crown")} لوحة المالك</h3>
     <p class="note" style="text-align:right">توليد أكواد تفعيل سنوية (365 يومًا)
       لزبائن القاعات. الكود يظهر مرة واحدة، انسخه وأرسله للزبون بعد الدفع.</p>
     <button class="btn" onclick="ownerGenerate()">توليد كود سنوي</button>
     <div class="code-out" id="ownerCode"></div></div>`:""}
+  <div class="card"><h3>${icon("backup")} النسخ الاحتياطي</h3>
+    <p class="note" style="text-align:right">صدّر نسخة من بيانات قاعتك واحفظها عندك،
+    واستوردها عند تغيير الهاتف أو الحاجة. الاستيراد يستبدل البيانات الحالية.</p>
+    <button class="btn ghost" onclick="exportBackup()">${icon("download")} تصدير نسخة احتياطية</button>
+    <label>استيراد نسخة احتياطية</label>
+    <input id="importFile" type="file" accept="application/json,.json" onchange="importBackup(this)">
+  </div>
+  <div class="card"><h3>${icon("clock")} سجل العمليات</h3>
+    ${state.audit&&state.audit.length?state.audit.slice(0,20).map(a=>`
+      <div class="row"><div class="main"><div class="title">${esc(a.action)}</div>
+      <div class="sub">${esc(a.actor)} · ${dateAr(dateOf(a.at))}
+      ${new Date(a.at).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</div></div></div>`).join("")
+      :emptyState("لا عمليات مسجلة بعد.")}
+  </div>
   <button class="btn danger" onclick="logout()">تسجيل الخروج</button>
   <p class="note">فرحة — تسيير قاعات الحفلات · بياناتك محفوظة على جهازك
-    وتُزامَن مع حسابك عند توفر الاتصال.</p>`;
+    وتُزامَن مع حسابك عند توفر الاتصال.</p>
+  <div class="legal-links"><a href="privacy.html">سياسة الخصوصية</a> ·
+    <a href="terms.html">شروط الاستعمال</a> ·
+    <a href="${APK_URL}" download>رابط مباشر لتثبيت تطبيق أندرويد</a></div>`;
 }
 function saveHall(){
   state.hall={name:$("#hName").value.trim()||state.hall.name,
     city:$("#hCity").value.trim(),capacity:Number($("#hCap").value)||"",
-    phone:$("#hPhone").value.trim(),
+    phone:$("#hPhone").value.trim(),currency:$("#hCurrency").value,
     baseMorning:Number($("#hBaseM").value)||0,baseEvening:Number($("#hBaseE").value)||0};
+  logOp("تعديل إعدادات القاعة");
   persist();renderApp();toast("حُفظت إعدادات القاعة ✔");
 }
 function openTeam(){
@@ -1047,26 +1365,69 @@ function saveTeam(){
   const name=$("#tName").value.trim();if(!name)return toast("اكتب اسم العضو");
   const perms=[...document.querySelectorAll(".tPerm:checked")].map(c=>c.value);
   state.team.push({id:uid(),name,role:$("#tRole").value.trim()||"فريق",perms});
+  logOp("إضافة عضو فريق "+name);
   persist();closeSheet();renderApp();toast("أُضيف عضو الفريق ✔");
 }
-function deleteTeam(id){state.team=state.team.filter(t=>t.id!==id);
+function deleteTeam(id){
+  if(!isOwnerActor())return toast("الحذف لصاحب القاعة فقط");
+  const t=state.team.find(x=>x.id===id);
+  state.team=state.team.filter(x=>x.id!==id);
+  logOp("حذف عضو فريق "+(t?t.name:""));
   persist();renderApp();toast("حُذف العضو")}
+function enterAsTeam(id){
+  session.actorId=id||null;saveSession(session);
+  logOp(id?"دخول كعضو فريق":"عودة كصاحب القاعة");
+  persist();view="dash";renderApp();
+  toast(id?"أنت الآن داخل بصلاحيات العضو":"أنت الآن صاحب القاعة ✔");
+}
+function exportBackup(){
+  const data={app:"farha",version:1,exportedAt:new Date().toISOString(),state};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="farha-backup-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  logOp("تصدير نسخة احتياطية");persistLocalOnly();
+  toast("صُدّرت النسخة الاحتياطية ✔");
+}
+function importBackup(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      const st=data&&data.state?data.state:data;
+      if(!st||!Array.isArray(st.bookings)||!st.hall)throw 0;
+      if(!confirm("استيراد النسخة يستبدل بيانات القاعة الحالية. متابعة؟"))return;
+      state=st;normalizeState();
+      logOp("استيراد نسخة احتياطية");
+      persist();view="dash";renderApp();celebrate();
+      toast("استُوردت النسخة الاحتياطية ✔");
+    }catch(e){toast("الملف ليس نسخة احتياطية صالحة لفرحة")}
+    input.value="";
+  };
+  rd.readAsText(f);
+}
 
 /* ---------- أكواد التفعيل ---------- */
 async function redeem(){
   const code=$("#redeemCode").value.trim().toUpperCase();
   if(!code)return toast("اكتب كود التفعيل");
-  // الخادم أولًا إن وُجدت جلسة خادم
+  // الخادم هو المرجع إن وُجدت جلسة خادم: لا تفعيل محلي يضيع عند تغيير الجهاز
   if(session.sb){
     try{const r=await sbRpc("farha_api_redeem_activation_code",{p_code:code});
-      if(r&&r.ok){state.sub.until=new Date(r.until).getTime();persist();
-        renderApp();celebrate();toast("فُعّل اشتراكك السنوي ✔");return}
+      if(r&&r.ok){state.sub.until=new Date(r.until).getTime();
+        logOp("تفعيل اشتراك سنوي بكود");persist();
+        view="subscription";renderApp();celebrate();
+        toast("فُعّل اشتراكك السنوي ✔");return}
       return toast("الكود غير صحيح أو مستعمل أصلًا");
-    }catch(e){/* خادم غير متاح: جرّب المحلي */}
+    }catch(e){return toast("الاتصال بالخادم ضعيف، أعد محاولة التفعيل عند عودته")}
   }
   const hash=await sha256(code),rec=state.codes[hash];
-  if(!rec||rec.used)return toast("الكود غير صحيح أو مستعمل أصلًا");
-  rec.used=true;rec.usedAt=Date.now();
+  if(!rec||rec.used)return toast(session.sb?"الكود غير صحيح أو مستعمل أصلًا"
+    :"الكود غير صحيح، أو حسابك غير متصل بالخادم بعد: سجّل الخروج ثم الدخول عند توفر الاتصال وحاول مجددًا");
+  rec.used=true;rec.usedAt=Date.now();logOp("تفعيل اشتراك سنوي بكود محلي");
   const base=Math.max(state.sub.until||0,Date.now());
   state.sub.until=base+(rec.days||365)*864e5;
   persist();renderApp();celebrate();toast("فُعّل اشتراكك السنوي ✔");
@@ -1076,7 +1437,9 @@ async function ownerGenerate(){
   if(session.sb){
     try{const r=await sbRpc("farha_api_generate_activation_code",{p_duration_days:365});
       if(r&&r.ok){out.textContent=r.code;toast("وُلّد كود سنوي ✔");return}
-    }catch(e){/* يسقط للمحلي */}
+      out.textContent="";return toast("التوليد للمالك وحده من حسابه المسجل على الخادم");
+    }catch(e){out.textContent="";
+      return toast("الاتصال بالخادم ضعيف، أعد التوليد عند عودته حتى يعمل الكود عند الزبون")}
   }
   const alpha="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let code="FARHA-";
   const rnd=new Uint8Array(8);crypto.getRandomValues(rnd);
@@ -1085,21 +1448,97 @@ async function ownerGenerate(){
   persist();out.textContent=code;toast("وُلّد كود سنوي ✔");
 }
 
-/* ---------- شاشة انتهاء التجربة ---------- */
-function renderLocked(){
-  $("#app").innerHTML=`<div class="wrap"><div class="locked">
-    <div class="logo">${mascot()}</div><div class="brand" style="color:var(--plum)">فرحة</div>
-    <div class="card"><h3>انتهت التجربة المجانية</h3>
-      <p class="note" style="text-align:center">بيانات قاعتك وحجوزاتك محفوظة كما هي
-      ولم تُحذف. للاشتراك السنوي راسلنا، ثم أدخل كود التفعيل هنا لمتابعة العمل.</p>
-      <label>كود التفعيل</label>
+/* ---------- صفحة الاشتراك والتجربة المجانية ---------- */
+function subscriptionFeatures(){
+  return [["calendar","أجندة حجوزات شهرية","فترات صباح ومساء ملونة، واضغط أي فترة حرة لحجزها."],
+   ["shield","منع الحجز المكرر","لا تُحجز الفترة نفسها لزبونين، مع تسمية الزبون الحاجز."],
+   ["wallet","العربون والمتبقي","تتبع ما قُبض وما بقي على كل مناسبة، وتنبيهات قبل الموعد."],
+   ["sparkles","خدمات مربوطة بالحجز","مطعم وديكور وتصوير بأسعار ثابتة أو للشخص أو للطاولة."],
+   ["receipt","مالية ووصل للزبون","مداخيل ومصاريف وربح كل مناسبة، ووصل عربون يطبع أو يشارك."],
+   ["users","فريق بصلاحيات وسجل عمليات","من فعل ماذا ومتى، والمالية والحذف لصاحب القاعة."],
+   ["backup","حفظ ومزامنة ونسخ احتياطي","بياناتك على جهازك وتُزامَن مع حسابك، مع تصدير واستيراد."]]
+   .map(([ic,t,d])=>`<div class="feat">${icon(ic)}<div><b>${t}</b><br>
+     <span style="color:var(--muted);font-size:13.5px">${d}</span></div></div>`).join("");
+}
+function subscriptionStatusHtml(){
+  const sub=subState();
+  if(session.demo)return `<div class="sub-hero"><div class="big">الوضع التجريبي</div>
+    <p class="note">بيانات «قاعة الياسمين» الجاهزة للتجربة. أنشئ حساب قاعتك
+    لتبدأ <b>تجربتك المجانية 3 أيام</b> تلقائيًا دون دفع ودون كود.</p></div>`;
+  if(sub.state==="trial")return `<div class="sub-hero">
+    <div class="big">تجربتك المجانية جارية</div>
+    <p class="note">بقي منها <b>${trialDaysLeft(sub)} يوم</b>، وتنتهي في
+    ${dateAr(dateOf(sub.until))}. كل الميزات مفتوحة خلال التجربة.</p>
+    <div class="trial-bar"><i style="width:${Math.max(4,Math.min(100,trialDaysLeft(sub)/3*100))}%"></i></div></div>`;
+  if(sub.state==="active")return `<div class="sub-hero">
+    <div class="big">اشتراكك السنوي فعّال ✔</div>
+    <p class="note">ينتهي في ${dateAr(dateOf(sub.until))}
+    (بقي ${trialDaysLeft(sub)} يوم). التجديد بكود جديد يتراكم فوق المدة الباقية.</p></div>`;
+  return `<div class="sub-hero"><div class="big">انتهت التجربة المجانية</div>
+    <p class="note">بيانات قاعتك وحجوزاتك محفوظة كما هي ولم تُحذف.
+    فعّل اشتراكك السنوي بكود التفعيل لمتابعة العمل.</p></div>`;
+}
+function vSubscription(){
+  $("#view").innerHTML=`
+  <section class="hero-card">${mascot("hero-mascot")}
+    <div class="hero-copy"><span class="hero-kicker">${icon("crown")} فرحة</span>
+      <h2>صفحة الاشتراك</h2><p>تجربة مجانية 3 أيام، ثم اشتراك سنوي بكود تفعيل</p></div>
+  </section>
+  <div class="card"><h3>${icon("key")} حالة اشتراكك</h3>
+    ${subscriptionStatusHtml()}
+    ${session.demo?`<button class="btn gold" onclick="logout()">إنشاء حساب قاعتي وبدء التجربة المجانية</button>`
+    :`<label>كود التفعيل السنوي</label>
       <input id="redeemCode" dir="ltr" placeholder="FARHA-XXXX-XXXX">
-      <button class="btn gold" onclick="redeem()">تفعيل الكود</button>
-      <button class="btn ghost" onclick="logout()">تسجيل الخروج</button>
-    </div></div></div>`;
+      <button class="btn gold" onclick="redeem()">${icon("check")} تفعيل الكود</button>
+      <a class="btn" style="text-decoration:none" href="${PAGE_URL}" target="_blank" rel="noopener">
+        ${icon("share")} مراسلة صفحة TendanceDz Pro للاشتراك</a>
+      <p class="note" style="text-align:right">للاشتراك أو التجديد راسلنا عبر رسائل الصفحة،
+      ويصلك كود تفعيل سنوي تدخله هنا. الكود لمرة واحدة، والتجديد يتراكم.</p>`}
+  </div>
+  <div class="card"><h3>${icon("sparkles")} ماذا يشمل الاشتراك؟</h3>
+    ${subscriptionFeatures()}</div>
+  <div class="card"><h3>${icon("share")} شارك فرحة</h3>
+    <p class="note" style="text-align:right">تعرف صاحب قاعة ما زال يعمل بالدفتر؟
+    أرسل له رابط فرحة ليجرّب الوضع التجريبي بنفسه.</p>
+    <button class="btn ghost" onclick="shareApp()">${icon("share")} مشاركة التطبيق</button>
+    <a class="btn gold" style="text-decoration:none" href="${APK_URL}" download>
+      ${icon("download")} رابط مباشر لتثبيت تطبيق أندرويد</a>
+    <button class="btn ghost" onclick="installApp()">${icon("download")} تثبيت التطبيق على الشاشة الرئيسية</button></div>`;
+}
+function renderLocked(){
+  // انتهت التجربة: صفحة الاشتراك نفسها، والبيانات محفوظة
+  $("#app").innerHTML=`
+  <div class="topbar"><div class="brand-lockup">${mascot("brand-mascot")}<div>
+    <div class="t">فرحة</div><div class="hall">${esc(state.hall.name)}</div></div></div>
+    <div class="sp"></div><span class="chip">${icon("clock")} انتهت التجربة</span></div>
+  <div class="wrap" id="view"></div>`;
+  vSubscription();
+  $("#view").insertAdjacentHTML("beforeend",
+    '<button class="btn danger" onclick="logout()">تسجيل الخروج</button>'+
+    '<p class="note">حجوزاتك وبياناتك محفوظة على جهازك وفي حسابك، '+
+    'وتعود كما هي فور تفعيل الاشتراك.</p>');
+}
+function shareApp(){
+  shareText("فرحة — تسيير قاعات الحفلات",
+    "فرحة: أداة عربية على الهاتف لتسيير قاعات الحفلات، أجندة صباح ومساء ومنع حجز مكرر وتتبع عربون ومتبقٍّ. جرّب الوضع التجريبي: "+APP_URL);
+}
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+async function installApp(){
+  if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)
+    return toast("التطبيق مثبّت أصلًا على هذا الجهاز ✔");
+  if(deferredInstall){deferredInstall.prompt();
+    const r=await deferredInstall.userChoice;deferredInstall=null;
+    if(r&&r.outcome==="accepted")toast("يُثبَّت التطبيق الآن ✔");return}
+  toast("من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية»، أو حمّل تطبيق أندرويد أسفله");
 }
 
 /* ---------- الإقلاع: عرض فوري من المحلي، فحص الخادم في الخلفية ---------- */
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
 (function init(){
   try{
     if(session){loadState();renderApp();serverCheck()}
