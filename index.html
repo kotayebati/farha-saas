@@ -797,10 +797,24 @@ async function sbAuth(kind,email,pass,returnSession){
    في جزء العنوان بعد #. تُقرأ محليًا فورًا دون انتظار شبكة، ثم يفحص
    الخادم في الخلفية كحساب البريد تمامًا: تجربة 3 أيام ومزامنة واشتراك.
    فشل العودة أو إلغاؤها لا يمسّ جلسة قائمة ولا بيانات محفوظة. */
+/* داخل قشرة WebView المثبّتة يرفض Google OAuth المضمّن
+   (disallowed_useragent) ويعلق الانتقال، لذا يُفتح عنوان الدخول
+   في متصفح الهاتف الخارجي عبر intent فتظهر قائمة الحسابات مباشرة،
+   والعودة إلى رابط التطبيق تكمل الربط. في المتصفح العادي تنقّل عادي. */
+function openGoogleAuth(url){
+  const ua=navigator.userAgent||"";
+  const embedded=/RihlaApp\/|FarhaApp\/|FormaDZApp\/|;\s*wv\)/.test(ua);
+  if(embedded){
+    location.href="intent://"+url.replace(/^https:\/\//,"")+
+      "#Intent;scheme=https;action=android.intent.action.VIEW;end";
+  }else{
+    location.href=url;
+  }
+}
 function doGoogleLogin(){
   toast("جارٍ الانتقال إلى Google…");
-  location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
-    encodeURIComponent(APP_URL)+"&prompt=select_account";
+  openGoogleAuth(SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
+    encodeURIComponent(APP_URL)+"&prompt=select_account");
 }
 function jwtClaims(token){
   try{
