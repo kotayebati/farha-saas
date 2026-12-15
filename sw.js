@@ -1,10 +1,10 @@
-/* فرحة — Service Worker
+/* SALLE DES FÊTES — Service Worker
    يخزّن هيكل التطبيق فقط ليعمل دون شبكة.
    لا يخزّن أبدًا طلبات Supabase أو أي واجهة برمجية (API):
    كل طلب إلى نطاق آخر، أو طلب غير GET، يمرّ مباشرة إلى الشبكة. */
 
-const VERSION = "v5";
-const CACHE = "farha-" + VERSION;
+const VERSION = "v6";
+const CACHE = "salle-des-fetes-" + VERSION;
 
 /* هيكل التطبيق المخزَّن عند التثبيت (مسارات نسبية لنطاق التطبيق) */
 const CORE_ASSETS = [
@@ -13,6 +13,9 @@ const CORE_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
+  "./logo.png",
+  "./bg-logo.png",
+  "./cinematic-logo.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon.png",
   "./privacy.html",
