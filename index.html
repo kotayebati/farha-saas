@@ -819,11 +819,126 @@ function openGoogleAuth(url){
 const APP_PACKAGE="com.kotayebati.farha",APP_NAME_AR="فرحة";
 let oauthHandoff=null;
 function isEmbeddedShell(){return /RihlaApp\/|FarhaApp\/|FormaDZApp\/|;\s*wv\)/.test(navigator.userAgent||"")}
-function captureOAuthHandoff(access,refresh,fromAppLink){
+function captureOAuthHandoff(access,refresh,fromAppLink,linkId){
   if(!access||fromAppLink||isEmbeddedShell()||!/Android/i.test(navigator.userAgent||""))return;
   oauthHandoff={access:access,refresh:refresh||""};
   setTimeout(showOAuthHandoff,80);
+  /* الطريق الأساسي: إيداع الجلسة في الخادم ليستلمها التطبيق المنتظر */
+  if(linkId)setTimeout(()=>depositLinkSession(linkId,access,refresh||""),120);
 }
+/* ===== ربط Google عبر الخادم (لا يعتمد على رجوع رابط يضيع) =====
+   التطبيق المثبّت يولّد معرّف ربط عشوائيًا ويحفظه محليًا ويستعلم
+   الخادم كل ثانيتين ونصف. المتصفح بعد دخول Google يودع الجلسة في
+   الخادم مرتبطة ببصمة المعرّف (دالة app_link_deposit)، فيستلمها
+   التطبيق مرة واحدة (app_link_claim) ويدخل مربوطًا تلقائيًا، حتى
+   لو كانت قشرة APK قديمة تتجاهل روابط الرجوع. صلاحية 10 دقائق. */
+const LINK_APP="farha",LINK_KEY="farha_google_link_pending";
+let linkPollTimer=null,linkClaimBusy=false;
+function newLinkId(){
+  const a=new Uint8Array(16);
+  (window.crypto||{}).getRandomValues?crypto.getRandomValues(a):
+    a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256));
+  return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");
+}
+function googleRedirectUrl(){
+  if(!isEmbeddedShell())return APP_URL;
+  const id=newLinkId();
+  try{localStorage.setItem(LINK_KEY,JSON.stringify({id:id,ts:Date.now()}))}catch(e){}
+  startLinkPolling();
+  showLinkWaiting();
+  return APP_URL+"?link="+id;
+}
+function pendingLink(){
+  try{
+    const p=JSON.parse(localStorage.getItem(LINK_KEY)||"null");
+    if(p&&p.id&&Date.now()-p.ts<10*60*1000)return p.id;
+    if(p)localStorage.removeItem(LINK_KEY);
+  }catch(e){}
+  return null;
+}
+function showLinkWaiting(){
+  if(document.getElementById("linkWaiting")||!document.body)return;
+  const d=document.createElement("div");d.id="linkWaiting";
+  d.style.cssText="position:fixed;inset:0;z-index:99998;background:rgba(4,18,36,.93);display:flex;align-items:center;justify-content:center;padding:24px";
+  d.innerHTML='<div dir="rtl" style="background:#fff;color:#10233b;border-radius:24px;padding:28px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)"><div style="font-size:40px">⏳</div><h2 style="margin:8px 0;font-size:23px">جارٍ إكمال الربط بحساب Google</h2><p style="margin:0 0 20px;line-height:1.8">اختر حسابك في المتصفح الذي فُتح، ثم ارجع إلى هذا التطبيق. سيفتح مربوطًا بحسابك تلقائيًا دون أي خطوة أخرى.</p><button id="linkWaitingCancel" style="width:100%;padding:12px;border:0;border-radius:16px;background:#eef2f7;color:#10233b;font-size:16px;cursor:pointer">إلغاء الربط</button></div>';
+  document.body.appendChild(d);
+  document.getElementById("linkWaitingCancel").onclick=function(){
+    try{localStorage.removeItem(LINK_KEY)}catch(e){}
+    stopLinkPolling();d.remove();
+  };
+}
+function stopLinkPolling(){
+  if(linkPollTimer){clearInterval(linkPollTimer);linkPollTimer=null}
+}
+async function claimLinkSession(){
+  if(linkClaimBusy)return;
+  const id=pendingLink();
+  if(!id){stopLinkPolling();
+    const w=document.getElementById("linkWaiting");if(w)w.remove();return}
+  linkClaimBusy=true;
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(SB_URL+"/rest/v1/rpc/app_link_claim",{method:"POST",
+      signal:ctl.signal,
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,
+        "Content-Type":"application/json"},
+      body:JSON.stringify({p_app:LINK_APP,p_link:id})});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json();
+      if(d&&d.ok&&d.access_token){
+        stopLinkPolling();
+        try{localStorage.removeItem(LINK_KEY)}catch(e){}
+        const payload=encodeURIComponent(new URLSearchParams(
+          {access_token:d.access_token,
+           refresh_token:d.refresh_token||""}).toString());
+        location.replace(APP_URL+"?oauth="+payload);
+        return;
+      }
+    }
+  }catch(e){/* الشبكة تنتظر: الاستعلام التالي بعد ثوانٍ */}
+  linkClaimBusy=false;
+}
+function startLinkPolling(){
+  if(linkPollTimer||!isEmbeddedShell())return;
+  claimLinkSession();
+  linkPollTimer=setInterval(claimLinkSession,2500);
+}
+async function depositLinkSession(linkId,access,refresh){
+  const setStatus=function(txt){
+    const p=document.getElementById("oauthHandoffText");
+    if(p)p.textContent=txt;
+  };
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(SB_URL+"/rest/v1/rpc/app_link_deposit",{method:"POST",
+      signal:ctl.signal,
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+access,
+        "Content-Type":"application/json"},
+      body:JSON.stringify({p_app:LINK_APP,p_link:linkId,
+        p_access:access,p_refresh:refresh||""})});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json();
+      if(d&&d.ok){
+        setStatus("تم الربط بنجاح. ارجع الآن إلى تطبيق "+APP_NAME_AR+
+          " المثبّت على هاتفك، وستجده مفتوحًا مربوطًا بحسابك تلقائيًا.");
+        return;
+      }
+    }
+    setStatus("تعذّر إرسال الربط إلى التطبيق. اضغط الزر التالي لفتح التطبيق وإكمال الربط، أو أعد المحاولة من التطبيق.");
+  }catch(e){
+    setStatus("تعذّر إرسال الربط إلى التطبيق. اضغط الزر التالي لفتح التطبيق وإكمال الربط، أو أعد المحاولة من التطبيق.");
+  }
+}
+/* استئناف انتظار ربط بدأ قبل إغلاق التطبيق أو الرجوع إليه */
+if(isEmbeddedShell()&&pendingLink()){startLinkPolling();
+  setTimeout(showLinkWaiting,300);}
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&isEmbeddedShell()&&pendingLink())startLinkPolling();});
+window.addEventListener("pageshow",()=>{
+  if(isEmbeddedShell()&&pendingLink())startLinkPolling();});
+
 function openInstalledAppWithSession(){
   if(!oauthHandoff)return;
   const payload=encodeURIComponent(new URLSearchParams(
@@ -836,7 +951,7 @@ function showOAuthHandoff(){
   if(!oauthHandoff||document.getElementById("oauthHandoff")||!document.body)return;
   const d=document.createElement("div");d.id="oauthHandoff";
   d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(4,18,36,.93);display:flex;align-items:center;justify-content:center;padding:24px";
-  d.innerHTML='<div dir="rtl" style="background:#fff;color:#10233b;border-radius:24px;padding:28px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)"><div style="font-size:44px;color:#16a34a">✔</div><h2 style="margin:8px 0;font-size:24px">تم الدخول بحساب Google</h2><p style="margin:0 0 20px;line-height:1.8">اضغط الزر التالي لإكمال الربط داخل تطبيق '+APP_NAME_AR+' المثبّت على هاتفك، فيفتح مربوطًا بحسابك.</p><button id="oauthHandoffBtn" style="width:100%;padding:16px;border:0;border-radius:16px;background:#f59e0b;color:#071a33;font-size:19px;font-weight:800;cursor:pointer">فتح التطبيق وإكمال الربط</button><button id="oauthHandoffStay" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:16px;background:#eef2f7;color:#10233b;font-size:16px;cursor:pointer">البقاء في المتصفح</button></div>';
+  d.innerHTML='<div dir="rtl" style="background:#fff;color:#10233b;border-radius:24px;padding:28px 22px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)"><div style="font-size:44px;color:#16a34a">✔</div><h2 style="margin:8px 0;font-size:24px">تم الدخول بحساب Google</h2><p id="oauthHandoffText" style="margin:0 0 20px;line-height:1.8">جارٍ إرسال الربط إلى تطبيق '+APP_NAME_AR+' المثبّت على هاتفك…</p><button id="oauthHandoffBtn" style="width:100%;padding:16px;border:0;border-radius:16px;background:#f59e0b;color:#071a33;font-size:19px;font-weight:800;cursor:pointer">فتح التطبيق وإكمال الربط</button><button id="oauthHandoffStay" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:16px;background:#eef2f7;color:#10233b;font-size:16px;cursor:pointer">البقاء في المتصفح</button></div>';
   document.body.appendChild(d);
   document.getElementById("oauthHandoffBtn").onclick=openInstalledAppWithSession;
   document.getElementById("oauthHandoffStay").onclick=function(){d.remove()};
@@ -844,7 +959,7 @@ function showOAuthHandoff(){
 function doGoogleLogin(){
   toast("جارٍ الانتقال إلى Google…");
   openGoogleAuth(SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
-    encodeURIComponent(APP_URL)+"&prompt=select_account");
+    encodeURIComponent(googleRedirectUrl())+"&prompt=select_account");
 }
 function jwtClaims(token){
   try{
@@ -869,7 +984,7 @@ function handleOAuthReturn(){
   const claims=jwtClaims(access);
   const email=String(claims.email||"").trim().toLowerCase();
   if(!email)return{ok:false};
-  captureOAuthHandoff(access,refresh,qp.has("oauth"));
+  captureOAuthHandoff(access,refresh,qp.has("oauth"),qp.get("link"));
   const users=loadUsers(), known=users[email];
   session={demo:false,email,provider:"google",
     hallName:(known&&known.hallName)||"قاعتي",
