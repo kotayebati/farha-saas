@@ -800,7 +800,7 @@ async function sbAuth(kind,email,pass,returnSession){
 function doGoogleLogin(){
   toast("جارٍ الانتقال إلى Google…");
   location.href=SB_URL+"/auth/v1/authorize?provider=google&redirect_to="+
-    encodeURIComponent(APP_URL);
+    encodeURIComponent(APP_URL)+"&prompt=select_account";
 }
 function jwtClaims(token){
   try{
