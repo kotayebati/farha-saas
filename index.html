@@ -8,7 +8,18 @@
 <meta name="description" content="SALLE DES FÊTES — تسيير قاعات الحفلات: أجندة حجوزات صباح ومساء، منع الحجز المكرر، تتبع العربون والمتبقي، خدمات ومالية. تجربة مجانية 3 أيام.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="apple-startup-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2)" href="apple-startup-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="apple-startup-750x1334.jpg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -406,12 +417,39 @@ input,select,textarea{background:rgba(255,253,255,.97)}
   box-shadow:0 26px 56px rgba(45,8,29,.36),inset 0 1px 0 rgba(255,255,255,.95)}}
 @media print{body::after{display:none!important}body{background:#fff}}
 /* ===== نهاية خلفية الشعار المضيئة والتلميع السينمائي ===== */
+
+/* ===== iOS / iPhone (Safari home-screen app) ===== */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh}
+.topbar{padding-top:calc(13px + env(safe-area-inset-top))}
+.wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+input,select,textarea{font-size:16px!important}
+#iosInstall{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(86px + env(safe-area-inset-bottom));z-index:90;background:#2d081d;color:#fff;border:1px solid #f2c94c88;border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none;max-width:536px;margin:0 auto}
+#iosInstall.on{display:block}
+#iosInstall h3{font-size:17px;font-weight:900;margin:0 0 6px;padding-inline-end:34px}
+#iosInstall p{font-size:13.5px;color:#e3c8d6;line-height:1.8;margin:0 0 10px}
+#iosInstall ol{margin:0;margin-inline-start:20px;padding:0;font-size:14.5px;line-height:2;font-weight:700}
+#iosInstall .share-ic{display:inline-flex;vertical-align:-4px;width:20px;height:20px;color:#f2c94c}
+#iosInstallClose{position:absolute;top:8px;inset-inline-end:10px;background:none;border:none;color:#e3c8d6;font-size:22px;line-height:1;padding:6px;cursor:pointer}
+#iosInstallOk{margin-top:12px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
+<div id="iosInstall" role="dialog" aria-label="تثبيت التطبيق على آيفون">
+  <button id="iosInstallClose" aria-label="إغلاق">×</button>
+  <h3>ثبّت SALLE DES FÊTES على آيفونك 📱</h3>
+  <p>ليفتح كتطبيق كامل من شاشتك الرئيسية، بنفس حسابك وتجربتك المجانية:</p>
+  <ol>
+    <li>افتح هذا الرابط في متصفح Safari</li>
+    <li>اضغط زر المشاركة <svg class="share-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 12H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/></svg> في الأسفل</li>
+    <li>اختر «إضافة إلى الشاشة الرئيسية»</li>
+    <li>اضغط «إضافة» في الأعلى</li>
+  </ol>
+  <button class="btn" id="iosInstallOk">فهمت، سأثبّته الآن</button>
+</div>
 <script>
 "use strict";
 /* ============================================================
@@ -1846,6 +1884,24 @@ async function installApp(){
 }
 
 /* ---------- الإقلاع: عرض فوري من المحلي، فحص الخادم في الخلفية ---------- */
+/* ===== iOS install guide: iPhone/iPad Safari only, not installed, dismissible ===== */
+function isStandaloneIos(){
+ try{return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}catch(e){return false}
+}
+function maybeShowIosInstall(){
+ try{
+  const ua=navigator.userAgent||"";
+  const isIos=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const isSafari=/safari/i.test(ua)&&!/crios|fxios|edgios|opios/i.test(ua);
+  if(!isIos||!isSafari||isStandaloneIos())return;
+  if(localStorage.getItem("farha_ios_install_dismissed")==="1")return;
+  setTimeout(()=>{const el=$("#iosInstall");if(el&&!isStandaloneIos())el.classList.add("on");},1500);
+ }catch(e){}
+}
+function dismissIosInstall(){try{localStorage.setItem("farha_ios_install_dismissed","1");}catch(e){}const el=$("#iosInstall");if(el)el.classList.remove("on");}
+$("#iosInstallClose").addEventListener("click",dismissIosInstall);
+$("#iosInstallOk").addEventListener("click",dismissIosInstall);
+maybeShowIosInstall();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
   window.addEventListener("load",()=>{
     navigator.serviceWorker.register("sw.js").catch(()=>{});
